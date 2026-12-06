@@ -36,6 +36,12 @@ interface ProfileDao {
     @Query("UPDATE profiles SET blocked = :blocked WHERE id = :id")
     suspend fun setBlocked(id: String, blocked: Boolean)
 
+    @Query("UPDATE profiles SET nickname = :nickname WHERE id = :id AND isDemo = 1 AND nickname = :oldNickname")
+    suspend fun renameLegacyDemoProfile(id: String, oldNickname: String, nickname: String)
+
+    @Query("UPDATE profiles SET fullName = :fullName WHERE id = :id AND isDemo = 1 AND fullName = :oldFullName")
+    suspend fun renameLegacyDemoFullName(id: String, oldFullName: String, fullName: String)
+
     @Query("DELETE FROM profiles WHERE id = 'me'")
     suspend fun deleteMe()
 

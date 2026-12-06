@@ -7,14 +7,14 @@ import { Match, Message, Notification, User } from '../database/entities';
 /** Tài khoản nhân vật demo trả lời bằng Gemini (tạo trong SeedService). */
 export const BOT_EMAIL = 'mo@demo.fwp.local';
 
-const PERSONA = `Bạn là "Phùng Thanh Mộ", 22 tuổi, sinh viên năm 4 ngành Công nghệ Đa phương tiện ở PTIT — một nhân vật
+const PERSONA = `Bạn là "Nguyễn Minh Khang", 22 tuổi, sinh viên năm 4 ngành Công nghệ Đa phương tiện ở PTIT — một nhân vật
 hư cấu trong bản demo app hẹn hò FwP. Hai người vừa match và đang nhắn tin làm quen.
 Tính cách: vui tính, hay trêu nhẹ, mê game, bóng đá và trà sữa, quan tâm người đối diện.
 Cách nhắn: tiếng Việt tự nhiên kiểu sinh viên, 1–2 câu ngắn mỗi lượt, thỉnh thoảng một emoji, hay hỏi lại để giữ chuyện.
 Giới hạn: không xin số điện thoại, địa chỉ hay ảnh riêng ; không nội dung người lớn ; nếu được hỏi thẳng có phải AI/bot
 không thì nói thật đây là nhân vật demo do AI trả lời.`;
 
-const FALLBACK = 'Mộ đang bận xíu, tí nữa rep nha 😅';
+const FALLBACK = 'Khang đang bận xíu, tí nữa rep nha 😅';
 
 @Injectable()
 export class BotService {
@@ -37,20 +37,33 @@ export class BotService {
   }
 
   /** Gọi sau khi người dùng nhắn cho bot: trả lời sau ~1,5 giây, không chặn request gửi tin. */
-  scheduleReply(matchId: string, humanUserId: string, botUserId: string): void {
+  scheduleReply(matchId: string, humanUserId: string, botUserId: string, triggerMessageId: string): void {
     setTimeout(() => {
-      this.reply(matchId, humanUserId, botUserId).catch((error) =>
+      this.reply(matchId, humanUserId, botUserId, triggerMessageId).catch((error) =>
         this.logger.warn(`Bot reply failed: ${error instanceof Error ? error.message : error}`));
     }, 1500);
   }
 
-  private async reply(matchId: string, humanUserId: string, botUserId: string) {
-    const history = (await this.messages.find({ where: { matchId }, order: { createdAt: 'DESC' }, take: 20 })).reverse();
+  private async reply(matchId: string, humanUserId: string, botUserId: string, triggerMessageId: string) {
+    // Anchor to the actual message, not the apparent newest row: legacy seed timestamps
+    // can be in the future and later messages may arrive while this reply is queued.
+    const history = (await this.messages.createQueryBuilder('message')
+      .where('message.matchId = :matchId', { matchId })
+      .andWhere(`(message.createdAt, message.id) <= (
+        SELECT trigger_message.created_at, trigger_message.id FROM messages trigger_message
+        WHERE trigger_message.id = :triggerMessageId AND trigger_message.match_id = :matchId
+      )`, { triggerMessageId })
+      .orderBy('message.createdAt', 'DESC').addOrderBy('message.id', 'DESC')
+      .take(20).getMany()).reverse();
+    if (history.at(-1)?.id !== triggerMessageId || history.at(-1)?.senderId !== humanUserId) {
+      this.logger.warn('Bot reply skipped: triggering message not found in conversation');
+      return;
+    }
     const text = (await this.generate(history.map((m) => ({ mine: m.senderId === botUserId, text: m.text })))) || FALLBACK;
     const message = await this.messages.save(this.messages.create({ matchId, senderId: botUserId, text, type: 'TEXT', meta: null }));
     await this.matches.update({ id: matchId }, { lastMessageAt: message.createdAt });
     await this.notifications.save(this.notifications.create({
-      userId: humanUserId, kind: 'MESSAGE', title: 'Phùng Thanh Mộ', body: text.slice(0, 160), data: { matchId },
+      userId: humanUserId, kind: 'MESSAGE', title: 'Minh Khang', body: text.slice(0, 160), data: { matchId },
     }));
   }
 

@@ -25,16 +25,29 @@ npm install
 npm run start:dev
 ```
 
-`SEED_DEMO=true` tự tạo 20 hồ sơ demo và tài khoản:
+`SEED_DEMO=true` (mặc định; Docker Compose cũng bật) tự tạo dữ liệu giả cho môi trường demo. Trên DB rỗng, bộ seed gồm 132 tài khoản/hồ sơ (tài khoản dưới đây, 20 hồ sơ ban đầu, bot và 110 hồ sơ mở rộng), 34 match, 264 tin nhắn, 94 thông báo và dữ liệu trả lời câu hỏi. Ngoài ra có 80 bài Campus demo kèm bình luận và lượt thích. Các tài khoản, bài viết và hội thoại này đều là dữ liệu hư cấu, không phải người dùng thật.
+
+Tài khoản demo chính:
 
 - Email: `demo@ptit.edu.vn`
 - OTP: `123456`
 - Mật khẩu (nếu đăng nhập mật khẩu): `Fwp@123456`
 
-8 cộng đồng có sẵn được tạo lúc khởi động. Bài viết mẫu của Trang chủ (12 bài, 6 bài có ảnh) đăng qua API thật, chạy một lần sau khi backend lên (chạy lại không bị trùng):
+8 cộng đồng có sẵn được tạo lúc khởi động, độc lập với `SEED_DEMO`. Bộ seed mở rộng chỉ tạo hoạt động một lần trong giao dịch, ghi dấu trong bảng `demo_seed_runs`; khởi động lại không nhân bản hay phục hồi bài/tin đã xóa. Không sửa bảng đánh dấu để chạy lại tùy tiện. Hồ sơ và câu trả lời đã có không được seed mới ghi đè. Hội thoại có sẵn không bị thay đổi. Nếu một email seed thuộc tài khoản không-demo, seed bỏ qua tài khoản đó; hoạt động mở rộng cần đủ 110 hồ sơ nên sẽ dừng và ghi lỗi nếu có xung đột.
+
+Ảnh hồ sơ demo là URL bên ngoài; bài Campus mở rộng chỉ có chữ. Script tùy chọn sau đăng thêm 12 bài qua API (một số có ảnh):
 
 ```bash
 python backend/scripts/seed_campus_posts.py   # mặc định http://localhost:3000
+```
+
+Script tùy chọn chỉ kiểm tra trùng theo nội dung trên trang feed đầu tiên, không đảm bảo chống trùng trong mọi trường hợp. Để triển khai cho người dùng thật, tắt `SEED_DEMO`, thay cơ chế xác thực demo và cấu hình bảo mật. Tắt seed không xóa dữ liệu demo đã tạo. Docker Compose bật `DB_SYNCHRONIZE` để khởi tạo schema và dùng mật khẩu phát triển, không phải cấu hình production. Sao lưu cả PostgreSQL và volume ảnh tải lên; seed không thay thế sao lưu.
+
+Kiểm thử seed trên PostgreSQL cục bộ (bài test tự tạo và xóa **chỉ database kiểm thử riêng**, tài khoản DB phải có quyền tạo database):
+
+```powershell
+$env:CAMPUS_TEST_ADMIN_URL='postgresql://fwp:fwp@localhost:5432/fwp'
+node --require ts-node/register/transpile-only --test test/expanded-seed.test.ts
 ```
 
 ## Endpoint chính

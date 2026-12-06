@@ -14,6 +14,7 @@ import {
   User,
 } from '../database/entities';
 import { QUESTION_BANK } from '../questions/questions.bank';
+import { expandedProfiles, seedExpandedActivity } from './expanded-seed';
 
 interface SeedProfile {
   key: string;
@@ -65,27 +66,27 @@ export function seedPhotos(key: string, _gender: string, seed: number): string[]
 }
 
 const SEED_PROFILES: SeedProfile[] = [
-  { key: 'p01', nickname: 'Lộ I I', fullName: 'Nguyễn Minh Anh', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', year: '2024', gpa: 3.72, bio: 'Mình mê code, cà phê và những buổi chiều nhiều nắng. Đang học cách làm một app tử tế và nuôi thêm một chú mèo nữa.', interests: ['Cà phê', 'Lập trình', 'Indie', 'Mèo', 'Xem phim'], seed: 1, mode: 'DATING' },
-  { key: 'p02', nickname: 'Bộ PC', fullName: 'Trần Gia Huy', age: 21, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2023', gpa: 3.41, bio: 'Chơi bóng rổ mỗi tối, thích tìm hiểu bảo mật và đi cà phê với bạn bè. Người mới quen sẽ thấy mình ít nói, quen rồi thì rất nhiều chuyện.', interests: ['Bóng rổ', 'Cà phê', 'Bảo mật', 'Du lịch'], seed: 2, mode: 'FRIENDS' },
-  { key: 'p03', nickname: 'Bộ Bikini', fullName: 'Lê Thảo Linh', age: 19, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Thiết kế Đồ họa', year: '2025', gpa: 3.18, bio: 'Chụp ảnh, nghe nhạc và sưu tầm board game. Mình tin một cuộc trò chuyện hay bắt đầu từ một câu hỏi thật lòng.', interests: ['Chụp ảnh', 'Âm nhạc', 'Mèo', 'Board game'], seed: 3, mode: 'DATING' },
-  { key: 'p04', nickname: 'Tộ Ti Ti', fullName: 'Phạm Đức Long', age: 23, gender: 'MALE', faculty: 'Viễn thông', major: 'Kỹ thuật Viễn thông', year: '2021', gpa: 3.55, bio: 'Đã tốt nghiệp, đang làm về hạ tầng mạng. Cuối tuần thường chạy bộ ở Hồ Tây rồi ôm guitar đến tối.', interests: ['Chạy bộ', 'Guitar', 'Cà phê', 'Khởi nghiệp'], seed: 4, mode: 'STUDY', alumni: true },
-  { key: 'p05', nickname: 'Hộ Ly Ly', fullName: 'Hoàng Ngọc Mai', age: 20, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Marketing', year: '2024', gpa: 3.66, bio: 'Đọc sách, tập yoga và hay ghi chú mọi thứ. Mình thích những người có gu riêng nhưng vẫn biết lắng nghe.', interests: ['Sách', 'Cà phê', 'Yoga', 'Nhiếp ảnh'], seed: 5, mode: 'DATING' },
-  { key: 'p06', nickname: 'Cộ Bi Bi', fullName: 'Đỗ Hoàng Nam', age: 22, gender: 'MALE', faculty: 'Công nghệ Thông tin', major: 'Hệ thống Thông tin', year: '2022', gpa: 2.98, bio: 'Game thủ cuối tuần, fan bóng đá và phim khoa học viễn tưởng. Đang tìm người cùng leo rank hoặc cùng xem phim.', interests: ['Game', 'Bóng đá', 'Xem phim', 'Công nghệ'], seed: 6, mode: 'FRIENDS', campus: CAMPUS_HCM },
-  { key: 'p07', nickname: 'Mộ Na Na', fullName: 'Nguyễn Khánh Vy', age: 21, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Truyền thông Đa phương tiện', year: '2023', gpa: 3.83, bio: 'Vẽ linh tinh, nghe indie và đi triển lãm. Mình thích những buổi hẹn không cần kịch bản, chỉ cần thấy vui.', interests: ['Thiết kế', 'Vẽ', 'Indie', 'Mèo'], seed: 7, mode: 'DATING' },
-  { key: 'p08', nickname: 'Gộ Pi Pi', fullName: 'Bùi Tuấn Kiệt', age: 20, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2024', gpa: 3.29, bio: 'Mê CTF, thích đọc write-up và uống cà phê sữa đá. Có thể ngồi im cả buổi nếu đang debug.', interests: ['CTF', 'Lập trình', 'Cà phê', 'Board game'], seed: 8, mode: 'STUDY' },
-  { key: 'p09', nickname: 'Xộ La La', fullName: 'Phan Lan Chi', age: 22, gender: 'FEMALE', faculty: 'Viễn thông', major: 'Truyền thông và Mạng máy tính', year: '2022', gpa: 3.05, bio: 'Thích đi đây đó, chụp ảnh và nấu ăn cho bạn bè. Mình tin mỗi người đều có một câu chuyện hay để kể.', interests: ['Du lịch', 'Chụp ảnh', 'Âm nhạc', 'Nấu ăn'], seed: 9, mode: 'DATING' },
-  { key: 'p10', nickname: 'Rộ Tê Tê', fullName: 'Ngô Quang Dũng', age: 19, gender: 'MALE', faculty: 'Kinh tế', major: 'Thương mại Điện tử', year: '2025', gpa: 2.72, bio: 'Bóng rổ, game và đồ ăn ngon. Học không giỏi nhất nhưng luôn cố gắng. Rất vui được làm quen.', interests: ['Bóng rổ', 'Game', 'Cà phê', 'Xem phim'], seed: 10, mode: 'FRIENDS', campus: CAMPUS_HCM },
-  { key: 'p11', nickname: 'Nộ Xi Xi', fullName: 'Trần Hà My', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Khoa học Máy tính', year: '2024', gpa: 3.62, bio: 'Học AI, chạy bộ và đọc sách. Đang tìm một người bạn học nghiêm túc nhưng vẫn biết đùa.', interests: ['Lập trình', 'Sách', 'Cà phê', 'Chạy bộ'], seed: 11, mode: 'STUDY' },
-  { key: 'p12', nickname: 'Sộ Mi Mi', fullName: 'Lý Bảo Trâm', age: 21, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Thiết kế Đồ họa', year: '2023', gpa: 3.37, bio: 'Làm visual, vẽ minh họa và nuôi mèo. Thích board game và những cuộc trò chuyện dài không mục đích.', interests: ['Vẽ', 'Thiết kế', 'Board game', 'Mèo'], seed: 12, mode: 'DATING' },
-  { key: 'p13', nickname: 'Vộ Lu Lu', fullName: 'Vũ Việt Anh', age: 23, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2021', gpa: 3.91, bio: 'Alumni, làm bảo mật. Thích guitar và cà phê, sẵn sàng chia sẻ kinh nghiệm nghề cho các bạn sinh viên.', interests: ['Bảo mật', 'CTF', 'Guitar', 'Cà phê'], seed: 13, mode: 'STUDY', alumni: true },
-  { key: 'p14', nickname: 'Tộ Ka Ka', fullName: 'Đỗ Thu Trang', age: 19, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Kế toán', year: '2025', gpa: 2.45, bio: 'K-pop, nhảy và trà sữa. Học chưa giỏi nhưng đang cố mỗi ngày. Tìm bạn cùng đi nhảy hoặc đi ăn.', interests: ['K-pop', 'Nhảy', 'Chụp ảnh', 'Trà sữa'], seed: 14, mode: 'FRIENDS' },
-  { key: 'p15', nickname: 'Hộ Bo Bo', fullName: 'Nguyễn Đức Anh', age: 22, gender: 'MALE', faculty: 'Viễn thông', major: 'Kỹ thuật Điện tử', year: '2022', gpa: 3.48, bio: 'Chạy bộ mỗi sáng, thích bóng đá và du lịch bụi. Đang học cách chụp ảnh đẹp hơn.', interests: ['Chạy bộ', 'Bóng đá', 'Du lịch', 'Nhiếp ảnh'], seed: 15, mode: 'DATING', campus: CAMPUS_HCM },
-  { key: 'p16', nickname: 'Lộ Gu Gu', fullName: 'Lê Phương Thảo', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Khoa học Máy tính', year: '2024', gpa: 3.78, bio: 'Làm AI, đọc sách và uống cà phê. Thích thảo luận về mô hình học máy và những ý tưởng kỳ lạ.', interests: ['AI', 'Lập trình', 'Sách', 'Cà phê'], seed: 16, mode: 'STUDY' },
-  { key: 'p17', nickname: 'Bộ Su Su', fullName: 'Trần Quốc Bảo', age: 21, gender: 'MALE', faculty: 'Đa phương tiện', major: 'Truyền thông Đa phương tiện', year: '2023', gpa: 2.89, bio: 'Mê phim, nghe nhạc và làm thiết kế. Có một danh sách phim dài hơn cả học kỳ, cần người xem cùng.', interests: ['Xem phim', 'Âm nhạc', 'Thiết kế', 'Board game'], seed: 17, mode: 'FRIENDS' },
-  { key: 'p18', nickname: 'Chộ Mô Mô', fullName: 'Phạm Diệu Linh', age: 22, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Quản trị Kinh doanh', year: '2022', gpa: 3.24, bio: 'Yoga, nấu ăn và đi cà phê. Thích những buổi tối ấm áp với bạn bè và một nồi lẩu nhỏ.', interests: ['Yoga', 'Nấu ăn', 'Cà phê', 'Du lịch'], seed: 18, mode: 'DATING' },
-  { key: 'p19', nickname: 'Gộ Lê Lê', fullName: 'Lâm Trung Hiếu', age: 20, gender: 'MALE', faculty: 'Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', year: '2024', gpa: 3.12, bio: 'Code, game và cà phê. Đang tập chạy bộ để bớt thức khuya. Rất thích làm quen với người mới.', interests: ['Lập trình', 'Game', 'Cà phê', 'Bóng rổ'], seed: 19, mode: 'FRIENDS' },
-  { key: 'p20', nickname: 'Ngộ Kê Kê', fullName: 'Nguyễn Bích Ngọc', age: 21, gender: 'FEMALE', faculty: 'Viễn thông', major: 'Kỹ thuật Viễn thông', year: '2023', gpa: 3.57, bio: 'Guitar, sách và chạy bộ. Mình thích những người kiên nhẫn và biết giữ lời hứa.', interests: ['Âm nhạc', 'Guitar', 'Sách', 'Chạy bộ'], seed: 20, mode: 'STUDY' },
-  { key: 'mo', nickname: 'Phùng Thanh Mộ', fullName: 'Phùng Thanh Mộ', age: 22, gender: 'MALE', faculty: 'Đa phương tiện', major: 'Công nghệ Đa phương tiện', year: '2022', gpa: 3.15, bio: 'Nhân vật demo, trả lời bằng AI (Gemini). Mê game, bóng đá và trà sữa — nhắn thử đi, mình rep liền 😄', interests: ['Game', 'Bóng đá', 'Trà sữa', 'Âm nhạc', 'Xem phim'], seed: 22, mode: 'DATING' },
+  { key: 'p01', nickname: 'Minh Anh', fullName: 'Nguyễn Minh Anh', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', year: '2024', gpa: 3.72, bio: 'Mình mê code, cà phê và những buổi chiều nhiều nắng. Đang học cách làm một app tử tế và nuôi thêm một chú mèo nữa.', interests: ['Cà phê', 'Lập trình', 'Indie', 'Mèo', 'Xem phim'], seed: 1, mode: 'DATING' },
+  { key: 'p02', nickname: 'Gia Huy', fullName: 'Trần Gia Huy', age: 21, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2023', gpa: 3.41, bio: 'Chơi bóng rổ mỗi tối, thích tìm hiểu bảo mật và đi cà phê với bạn bè. Người mới quen sẽ thấy mình ít nói, quen rồi thì rất nhiều chuyện.', interests: ['Bóng rổ', 'Cà phê', 'Bảo mật', 'Du lịch'], seed: 2, mode: 'FRIENDS' },
+  { key: 'p03', nickname: 'Thảo Linh', fullName: 'Lê Thảo Linh', age: 19, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Thiết kế Đồ họa', year: '2025', gpa: 3.18, bio: 'Chụp ảnh, nghe nhạc và sưu tầm board game. Mình tin một cuộc trò chuyện hay bắt đầu từ một câu hỏi thật lòng.', interests: ['Chụp ảnh', 'Âm nhạc', 'Mèo', 'Board game'], seed: 3, mode: 'DATING' },
+  { key: 'p04', nickname: 'Đức Long', fullName: 'Phạm Đức Long', age: 23, gender: 'MALE', faculty: 'Viễn thông', major: 'Kỹ thuật Viễn thông', year: '2021', gpa: 3.55, bio: 'Đã tốt nghiệp, đang làm về hạ tầng mạng. Cuối tuần thường chạy bộ ở Hồ Tây rồi ôm guitar đến tối.', interests: ['Chạy bộ', 'Guitar', 'Cà phê', 'Khởi nghiệp'], seed: 4, mode: 'STUDY', alumni: true },
+  { key: 'p05', nickname: 'Ngọc Mai', fullName: 'Hoàng Ngọc Mai', age: 20, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Marketing', year: '2024', gpa: 3.66, bio: 'Đọc sách, tập yoga và hay ghi chú mọi thứ. Mình thích những người có gu riêng nhưng vẫn biết lắng nghe.', interests: ['Sách', 'Cà phê', 'Yoga', 'Nhiếp ảnh'], seed: 5, mode: 'DATING' },
+  { key: 'p06', nickname: 'Hoàng Nam', fullName: 'Đỗ Hoàng Nam', age: 22, gender: 'MALE', faculty: 'Công nghệ Thông tin', major: 'Hệ thống Thông tin', year: '2022', gpa: 2.98, bio: 'Game thủ cuối tuần, fan bóng đá và phim khoa học viễn tưởng. Đang tìm người cùng leo rank hoặc cùng xem phim.', interests: ['Game', 'Bóng đá', 'Xem phim', 'Công nghệ'], seed: 6, mode: 'FRIENDS', campus: CAMPUS_HCM },
+  { key: 'p07', nickname: 'Khánh Vy', fullName: 'Nguyễn Khánh Vy', age: 21, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Truyền thông Đa phương tiện', year: '2023', gpa: 3.83, bio: 'Vẽ linh tinh, nghe indie và đi triển lãm. Mình thích những buổi hẹn không cần kịch bản, chỉ cần thấy vui.', interests: ['Thiết kế', 'Vẽ', 'Indie', 'Mèo'], seed: 7, mode: 'DATING' },
+  { key: 'p08', nickname: 'Tuấn Kiệt', fullName: 'Bùi Tuấn Kiệt', age: 20, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2024', gpa: 3.29, bio: 'Mê CTF, thích đọc write-up và uống cà phê sữa đá. Có thể ngồi im cả buổi nếu đang debug.', interests: ['CTF', 'Lập trình', 'Cà phê', 'Board game'], seed: 8, mode: 'STUDY' },
+  { key: 'p09', nickname: 'Lan Chi', fullName: 'Phan Lan Chi', age: 22, gender: 'FEMALE', faculty: 'Viễn thông', major: 'Truyền thông và Mạng máy tính', year: '2022', gpa: 3.05, bio: 'Thích đi đây đó, chụp ảnh và nấu ăn cho bạn bè. Mình tin mỗi người đều có một câu chuyện hay để kể.', interests: ['Du lịch', 'Chụp ảnh', 'Âm nhạc', 'Nấu ăn'], seed: 9, mode: 'DATING' },
+  { key: 'p10', nickname: 'Quang Dũng', fullName: 'Ngô Quang Dũng', age: 19, gender: 'MALE', faculty: 'Kinh tế', major: 'Thương mại Điện tử', year: '2025', gpa: 2.72, bio: 'Bóng rổ, game và đồ ăn ngon. Học không giỏi nhất nhưng luôn cố gắng. Rất vui được làm quen.', interests: ['Bóng rổ', 'Game', 'Cà phê', 'Xem phim'], seed: 10, mode: 'FRIENDS', campus: CAMPUS_HCM },
+  { key: 'p11', nickname: 'Hà My', fullName: 'Trần Hà My', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Khoa học Máy tính', year: '2024', gpa: 3.62, bio: 'Học AI, chạy bộ và đọc sách. Đang tìm một người bạn học nghiêm túc nhưng vẫn biết đùa.', interests: ['Lập trình', 'Sách', 'Cà phê', 'Chạy bộ'], seed: 11, mode: 'STUDY' },
+  { key: 'p12', nickname: 'Bảo Trâm', fullName: 'Lý Bảo Trâm', age: 21, gender: 'FEMALE', faculty: 'Đa phương tiện', major: 'Thiết kế Đồ họa', year: '2023', gpa: 3.37, bio: 'Làm visual, vẽ minh họa và nuôi mèo. Thích board game và những cuộc trò chuyện dài không mục đích.', interests: ['Vẽ', 'Thiết kế', 'Board game', 'Mèo'], seed: 12, mode: 'DATING' },
+  { key: 'p13', nickname: 'Việt Anh', fullName: 'Vũ Việt Anh', age: 23, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2021', gpa: 3.91, bio: 'Alumni, làm bảo mật. Thích guitar và cà phê, sẵn sàng chia sẻ kinh nghiệm nghề cho các bạn sinh viên.', interests: ['Bảo mật', 'CTF', 'Guitar', 'Cà phê'], seed: 13, mode: 'STUDY', alumni: true },
+  { key: 'p14', nickname: 'Thu Trang', fullName: 'Đỗ Thu Trang', age: 19, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Kế toán', year: '2025', gpa: 2.45, bio: 'K-pop, nhảy và trà sữa. Học chưa giỏi nhưng đang cố mỗi ngày. Tìm bạn cùng đi nhảy hoặc đi ăn.', interests: ['K-pop', 'Nhảy', 'Chụp ảnh', 'Trà sữa'], seed: 14, mode: 'FRIENDS' },
+  { key: 'p15', nickname: 'Đức Anh', fullName: 'Nguyễn Đức Anh', age: 22, gender: 'MALE', faculty: 'Viễn thông', major: 'Kỹ thuật Điện tử', year: '2022', gpa: 3.48, bio: 'Chạy bộ mỗi sáng, thích bóng đá và du lịch bụi. Đang học cách chụp ảnh đẹp hơn.', interests: ['Chạy bộ', 'Bóng đá', 'Du lịch', 'Nhiếp ảnh'], seed: 15, mode: 'DATING', campus: CAMPUS_HCM },
+  { key: 'p16', nickname: 'Phương Thảo', fullName: 'Lê Phương Thảo', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Khoa học Máy tính', year: '2024', gpa: 3.78, bio: 'Làm AI, đọc sách và uống cà phê. Thích thảo luận về mô hình học máy và những ý tưởng kỳ lạ.', interests: ['AI', 'Lập trình', 'Sách', 'Cà phê'], seed: 16, mode: 'STUDY' },
+  { key: 'p17', nickname: 'Quốc Bảo', fullName: 'Trần Quốc Bảo', age: 21, gender: 'MALE', faculty: 'Đa phương tiện', major: 'Truyền thông Đa phương tiện', year: '2023', gpa: 2.89, bio: 'Mê phim, nghe nhạc và làm thiết kế. Có một danh sách phim dài hơn cả học kỳ, cần người xem cùng.', interests: ['Xem phim', 'Âm nhạc', 'Thiết kế', 'Board game'], seed: 17, mode: 'FRIENDS' },
+  { key: 'p18', nickname: 'Diệu Linh', fullName: 'Phạm Diệu Linh', age: 22, gender: 'FEMALE', faculty: 'Kinh tế', major: 'Quản trị Kinh doanh', year: '2022', gpa: 3.24, bio: 'Yoga, nấu ăn và đi cà phê. Thích những buổi tối ấm áp với bạn bè và một nồi lẩu nhỏ.', interests: ['Yoga', 'Nấu ăn', 'Cà phê', 'Du lịch'], seed: 18, mode: 'DATING' },
+  { key: 'p19', nickname: 'Trung Hiếu', fullName: 'Lâm Trung Hiếu', age: 20, gender: 'MALE', faculty: 'Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', year: '2024', gpa: 3.12, bio: 'Code, game và cà phê. Đang tập chạy bộ để bớt thức khuya. Rất thích làm quen với người mới.', interests: ['Lập trình', 'Game', 'Cà phê', 'Bóng rổ'], seed: 19, mode: 'FRIENDS' },
+  { key: 'p20', nickname: 'Mai Anh', fullName: 'Nguyễn Mai Anh', age: 21, gender: 'FEMALE', faculty: 'Viễn thông', major: 'Kỹ thuật Viễn thông', year: '2023', gpa: 3.57, bio: 'Guitar, sách và chạy bộ. Mình thích những người kiên nhẫn và biết giữ lời hứa.', interests: ['Âm nhạc', 'Guitar', 'Sách', 'Chạy bộ'], seed: 20, mode: 'STUDY' },
+  { key: 'mo', nickname: 'Minh Khang', fullName: 'Nguyễn Minh Khang', age: 22, gender: 'MALE', faculty: 'Đa phương tiện', major: 'Công nghệ Đa phương tiện', year: '2022', gpa: 3.15, bio: 'Nhân vật demo, trả lời bằng AI (Gemini). Mê game, bóng đá và trà sữa — nhắn thử đi, mình rep liền 😄', interests: ['Game', 'Bóng đá', 'Trà sữa', 'Âm nhạc', 'Xem phim'], seed: 22, mode: 'DATING' },
 ];
 
 @Injectable()
@@ -116,19 +117,45 @@ export class SeedService implements OnApplicationBootstrap {
 
   private async seed(): Promise<void> {
     const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+    const demoExisting = await this.users.findOne({ where: { email: DEMO_EMAIL } });
+    if (demoExisting && !demoExisting.isDemo) {
+      this.logger.warn('Skipping demo seed: demo account address belongs to a non-demo user');
+      return;
+    }
     const demoUser = await this.ensureUser(DEMO_EMAIL, passwordHash, true);
     await this.ensureDemoProfile(demoUser);
 
     const profiles = new Map<string, Profile>();
     for (const spec of SEED_PROFILES) {
-      const user = await this.ensureUser(
-        `${spec.key}@demo.fwp.local`,
+      const email = `${spec.key}@demo.fwp.local`;
+      const existing = await this.users.findOne({ where: { email } });
+      if (existing && !existing.isDemo) {
+        this.logger.warn(`Skipping occupied demo address: ${email}`);
+        continue;
+      }
+      const user = existing ?? await this.ensureUser(
+        email,
         passwordHash,
         true,
       );
-      const profile = await this.ensureSeedProfile(user, spec);
+      const profile = (await this.profiles.findOne({ where: { userId: user.id } })) ?? await this.ensureSeedProfile(user, spec);
       profiles.set(spec.key, profile);
-      await this.ensureAnswers(user.id, spec.seed, true);
+      await this.ensureAnswers(user.id, spec.seed);
+    }
+    const expanded = new Map<string, Profile>();
+    for (const spec of expandedProfiles()) {
+      const email = `${spec.key}@demo.fwp.local`;
+      const existing = await this.users.findOne({ where: { email } });
+      // Never take over an account created independently of this demo seed.
+      if (existing && !existing.isDemo) {
+        this.logger.warn(`Skipping occupied demo address: ${email}`);
+        continue;
+      }
+      const user = existing ?? await this.ensureUser(email, passwordHash, true);
+      const existingProfile = await this.profiles.findOne({ where: { userId: user.id } });
+      const profile = existingProfile ?? await this.ensureSeedProfile(user, spec);
+      expanded.set(spec.key, profile);
+      await this.ensureAnswers(user.id, spec.seed);
     }
     await this.ensureAnswers(demoUser.id, 21);
 
@@ -144,7 +171,7 @@ export class SeedService implements OnApplicationBootstrap {
       await this.ensureSwipe(demoUser.id, mo.userId, 'LIKE');
       await this.ensureSwipe(mo.userId, demoUser.id, 'LIKE');
       await this.seedConversation(demoUser, mo, 80, 'HEALTHY', [
-        [mo.userId, 'Ê match rồi nè! Mình là Mộ, dân Đa phương tiện. Cậu đang làm gì đó? 😄', 3],
+        [mo.userId, 'Ê match rồi nè! Mình là Khang, dân Đa phương tiện. Cậu đang làm gì đó? 😄', 3],
       ]);
     }
     for (const key of ['p07', 'p11', 'p16']) {
@@ -211,6 +238,7 @@ export class SeedService implements OnApplicationBootstrap {
     }
 
     await this.seedNotifications(demoUser);
+    await seedExpandedActivity(this.users.manager, demoUser, expanded);
     this.logger.log(`Demo seed ready: ${profiles.size} profiles + demo account ${DEMO_EMAIL}`);
   }
 
@@ -228,16 +256,7 @@ export class SeedService implements OnApplicationBootstrap {
 
   private async ensureDemoProfile(user: User): Promise<Profile> {
     const existing = await this.profiles.findOne({ where: { userId: user.id } });
-    if (existing?.profileComplete) {
-      // Khóa cũ dạng K66/D24 → năm nhập học ; ảnh mẫu cũ (randomuser 128px) → bộ mới.
-      const cohort = /^[DK](\d\d)$/.exec(existing.academicYear);
-      if (cohort) existing.academicYear = existing.academicYear.startsWith('K') ? '2024' : `20${cohort[1]}`;
-      const oldSeedPhotos = (existing.photos ?? []).some((p) => p.includes('randomuser.me'));
-      if ((existing.photos ?? []).length && !oldSeedPhotos && !cohort && existing.coverPhoto) return existing;
-      if (!(existing.photos ?? []).length || oldSeedPhotos) existing.photos = seedPhotos('demo', 'OTHER', 21);
-      existing.coverPhoto ??= 'https://picsum.photos/seed/fwp-demo-cover/1200/500';
-      return this.profiles.save(existing);
-    }
+    if (existing) return existing;
     const profile =
       existing ??
       this.profiles.create({
@@ -275,7 +294,7 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private async ensureSeedProfile(user: User, spec: SeedProfile): Promise<Profile> {
-    // Seed-owned accounts: re-sync every boot so seed edits (ảnh, khóa) reach old databases.
+    // Called for missing profiles; existing user edits are left untouched.
     const existing = await this.profiles.findOne({ where: { userId: user.id } });
     const lat = CENTER_LAT + ((spec.seed % 7) - 3) * 0.004;
     const lng = CENTER_LNG + ((spec.seed % 5) - 2) * 0.0045;
@@ -415,15 +434,11 @@ export class SeedService implements OnApplicationBootstrap {
 
   /**
    * Câu trả lời mẫu cố định theo seed (không ngẫu nhiên giữa các lần khởi động) ; mỗi câu
-   * chấp nhận mọi đáp án trừ một, cho % hợp gu trải khoảng 60–100. `force` ghi đè (tài khoản seed).
+   * chấp nhận mọi đáp án trừ một, cho % hợp gu trải khoảng 60–100.
    */
-  private async ensureAnswers(userId: string, seed: number, force = false): Promise<void> {
+  private async ensureAnswers(userId: string, seed: number): Promise<void> {
     const stored = await this.answers.find({ where: { userId } });
-    if (stored.length) {
-      const current = stored.some((a) => QUESTION_BANK.some((q) => q.id === a.questionId));
-      if (current && !force) return;
-      await this.answers.delete({ userId });
-    }
+    if (stored.length) return;
     const rows = QUESTION_BANK.flatMap((q, i) => {
       if ((seed + i) % 5 === 0) return [];
       const n = q.options.length;

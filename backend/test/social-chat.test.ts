@@ -80,6 +80,25 @@ async function http(method: string, route: string, token?: string, body?: unknow
 }
 const route = (id: string) => `/matches/${id}/messages`;
 
+test('two non-demo accounts can mutually match and exchange messages via HTTP', { skip }, async () => {
+  const a = await account(); const b = await account(); const stranger = await account();
+  const first = await http('POST', '/swipes', a.token, { targetUserId: b.id, action: 'LIKE' });
+  assert.equal(first.status, 200); assert.equal(first.body.matched, false);
+  const reciprocal = await http('POST', '/swipes', b.token, { targetUserId: a.id, action: 'LIKE' });
+  assert.equal(reciprocal.status, 200); assert.equal(reciprocal.body.matched, true);
+  const matchId = reciprocal.body.match.id;
+  const sentA = await http('POST', route(matchId), a.token, { text: 'Hello from A', clientMessageId: randomUUID() });
+  const sentB = await http('POST', route(matchId), b.token, { text: 'Hello from B', clientMessageId: randomUUID() });
+  assert.equal(sentA.status, 201); assert.equal(sentB.status, 201);
+  const [viewA, viewB, viewStranger] = await Promise.all([
+    http('GET', route(matchId), a.token), http('GET', route(matchId), b.token), http('GET', route(matchId), stranger.token),
+  ]);
+  assert.equal(viewA.status, 200); assert.equal(viewB.status, 200); assert.equal(viewStranger.status, 404);
+  for (const view of [viewA, viewB]) assert.deepEqual(view.body.items.map((m: any) => m.text), ['Hello from A', 'Hello from B']);
+  assert.deepEqual(viewA.body.items.map((m: any) => m.isMine), [true, false]);
+  assert.deepEqual(viewB.body.items.map((m: any) => m.isMine), [false, true]);
+});
+
 test('cursor codec is versioned, conversation-bound and rejects malformed input', () => {
   const match = randomUUID(); const id = randomUUID(); const time = '2026-11-01T12:00:00.123456Z';
   assert.deepEqual(decodeChatCursor(encodeChatCursor(match, time, id), match), { time, id });
