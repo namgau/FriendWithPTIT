@@ -80,6 +80,14 @@ class FwpRepository(
         val existing = profileDao.getAll().count { it.id != "me" }
         if (existing == 0) {
             profileDao.upsertAll(DemoSeed.profiles.map { it.toEntity() })
+        } else {
+            DemoSeed.profiles.forEach { profile ->
+                DemoSeed.legacyNicknames[profile.id]?.let { oldNickname ->
+                    profileDao.renameLegacyDemoProfile(profile.id, oldNickname, profile.nickname)
+                }
+            }
+            profileDao.renameLegacyDemoProfile("p20", "Bích Ngọc", "Mai Anh")
+            profileDao.renameLegacyDemoFullName("p20", "Nguyễn Bích Ngọc", "Nguyễn Mai Anh")
         }
         val my = profileDao.getById("me")
         if (my != null) {

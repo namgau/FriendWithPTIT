@@ -70,7 +70,7 @@ export class ChatService {
     if (this.bot) {
       const match = await this.matches.findOne({ where: { id: matchId } });
       const other = match ? (match.userAId === userId ? match.userBId : match.userAId) : null;
-      if (other && (await this.bot.isBot(other))) this.bot.scheduleReply(matchId, userId, other);
+      if (other && (await this.bot.isBot(other))) this.bot.scheduleReply(matchId, userId, other, sent.id);
     }
     return sent;
   }
