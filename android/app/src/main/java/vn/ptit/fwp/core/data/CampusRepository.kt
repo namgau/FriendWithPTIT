@@ -122,6 +122,9 @@ class CampusRepository(
             )
         }
 
+    suspend fun commentSummary(postId: String) =
+        withAuth { api, authorization -> api.commentSummary(authorization, postId) }
+
     suspend fun addComment(postId: String, content: String): CampusComment =
         withAuth { api, authorization ->
             api.addComment(

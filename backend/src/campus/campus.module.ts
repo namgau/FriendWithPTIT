@@ -14,6 +14,7 @@ import {
   CampusPostLike,
   CampusPostMedia,
   CampusPostReport,
+  CampusPostSummary,
   Profile,
 } from '../database/entities';
 import { RateLimitGuard } from '../common/rate-limit';
@@ -27,6 +28,8 @@ import { CampusMediaStorage } from './campus-media.storage';
 import { CampusModeratorGuard } from './campus-moderator.guard';
 import { CampusService } from './campus.service';
 import { CampusStore } from './campus.store';
+import { CommentSummaryController } from './comment-summary.controller';
+import { CommentSummaryService } from './comment-summary.service';
 
 @Module({
   imports: [
@@ -43,12 +46,14 @@ import { CampusStore } from './campus.store';
       Block,
       CampusCommunityMember,
       CampusCommunity,
+      CampusPostSummary,
     ]),
     SocialModule,
   ],
-  controllers: [CampusController, CampusModerationController, CampusMediaController, CommunitiesController],
+  controllers: [CampusController, CampusModerationController, CampusMediaController, CommunitiesController, CommentSummaryController],
   providers: [
     CommunitiesService,
+    CommentSummaryService,
     CampusService,
     CampusStore,
     CampusMediaStorage,

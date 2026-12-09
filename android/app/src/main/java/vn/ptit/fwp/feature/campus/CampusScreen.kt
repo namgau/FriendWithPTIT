@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
@@ -354,6 +356,8 @@ fun CampusScreen(onOpenChat: (String) -> Unit = {}) {
             loading = state.commentsLoading,
             sending = state.sendingComment,
             hasMore = state.commentsHasMore,
+            summary = state.summary,
+            summaryLoading = state.summaryLoading,
             onDismiss = viewModel::closeComments,
             onLoadMore = viewModel::loadMoreComments,
             onSend = { text, done -> viewModel.addComment(text, done) },
@@ -981,6 +985,62 @@ private suspend fun readCampusImage(context: Context, uri: Uri): PickedUiImage? 
         )
     }
 
+/** Tóm tắt ý kiến (AI) tự hiện ở đầu bình luận như TikTok: gọn 1 dòng, bấm để xem đủ. Một bản dùng chung trên máy chủ. */
+@Composable
+private fun CommentSummaryCard(
+    summary: vn.ptit.fwp.core.data.remote.CommentSummaryDto?,
+    loading: Boolean
+) {
+    val text = summary?.summary
+    if (text == null && !loading) return
+    var expanded by remember { mutableStateOf(false) }
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .clickable(enabled = text != null) { expanded = !expanded }
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).animateContentSize()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = PtitRed, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Tóm tắt ý kiến", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                if (loading) {
+                    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                } else if (text != null) {
+                    Text(
+                        if (expanded) "Thu gọn" else "Xem thêm",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = PtitRed
+                    )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            if (text == null) {
+                Text("Đang đọc các bình luận…", style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text(
+                    if (expanded) text else text.lineSequence().first().removePrefix("- "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = if (expanded) Int.MAX_VALUE else 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                if (expanded) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "AI tóm tắt từ ${summary?.summarizedCount ?: 0} bình luận" +
+                            (if (summary?.updating == true) " · đang cập nhật" else "") + " · có thể chưa chính xác",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CampusCommentsSheet(
@@ -989,6 +1049,8 @@ private fun CampusCommentsSheet(
     loading: Boolean,
     sending: Boolean,
     hasMore: Boolean,
+    summary: vn.ptit.fwp.core.data.remote.CommentSummaryDto?,
+    summaryLoading: Boolean,
     onDismiss: () -> Unit,
     onLoadMore: () -> Unit,
     onSend: (String, () -> Unit) -> Unit,
@@ -1015,6 +1077,7 @@ private fun CampusCommentsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(10.dp))
+            CommentSummaryCard(summary, summaryLoading)
             if (loading && comments.isEmpty()) {
                 Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)

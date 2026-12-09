@@ -80,6 +80,7 @@ node --require ts-node/register/transpile-only --test test/expanded-seed.test.ts
 | POST/DELETE | `/campus/posts/:id/bookmark` | Lưu / bỏ lưu |
 | GET/POST | `/campus/posts/:id/comments` | Danh sách / thêm bình luận |
 | DELETE | `/campus/posts/:id/comments/:commentId` | Xóa bình luận của mình |
+| GET | `/campus/posts/:id/comment-summary` | Tóm tắt ý kiến bình luận bằng AI (cần ≥ 5 bình luận; xem dưới) |
 | POST | `/campus/posts/:id/report` | Báo cáo bài viết |
 | GET | `/campus/authors/:token` | Hồ sơ ẩn danh tối giản |
 | POST | `/campus/authors/:token/swipes` | Like/Pass ẩn danh, dùng match logic hiện có |
@@ -87,6 +88,21 @@ node --require ts-node/register/transpile-only --test test/expanded-seed.test.ts
 
 Mọi endpoint (trừ auth, health và `/campus/media/:file`) dùng header
 `Authorization: Bearer <token>`.
+
+### Tóm tắt ý kiến bình luận
+
+`GET /campus/posts/:id/comment-summary` trả `status` = `READY` | `PENDING` | `TOO_FEW` | `UNAVAILABLE`, kèm `summary`,
+`commentCount`, `summarizedCount`, `updating`. Thiết kế để nhiều người đọc cùng lúc vẫn rẻ:
+
+- **Một bản tóm tắt cho mỗi bài, dùng chung cho mọi người**, lưu ở bảng `campus_post_summaries`; đọc chỉ tốn 1 truy vấn đếm có index + 1 truy vấn theo khóa chính.
+- **Tự tóm tắt như TikTok:** mỗi bình luận mới gọi kiểm tra ngầm (không làm chậm việc gửi bình luận); app tự hiện tóm tắt khi mở phần bình luận, không cần bấm.
+- **Ngưỡng:** tóm tắt lần đầu khi có 5 bình luận (ít hơn thì đọc thẳng còn nhanh hơn); tạo lại khi có thêm ≥ max(5, 20%) bình luận mới, hoặc có bình luận mới và bản cũ quá 30 phút. Số lần gọi AI theo tổng bình luận: 100 → 12, 1.000 → 24, 10.000 → 37 (cứng "mỗi 5 bình luận" sẽ là 20 / 200 / 2.000).
+- **Không gọi AI trùng:** lease `generating_until` trong Postgres (`INSERT … ON CONFLICT … WHERE hết hạn`) nên dù bao nhiêu người bấm, bao nhiêu instance API, mỗi bài chỉ có 1 lần gọi model; người đọc không chờ model mà nhận `PENDING` / bản cũ kèm `updating: true` và hỏi lại sau 2 giây.
+- **Giới hạn chi phí:** tối đa `SUMMARY_MAX_CONCURRENCY` (mặc định 3) lần gọi model song song mỗi instance, gửi tối đa 120 bình luận mới nhất (mỗi bình luận ≤ 280 ký tự); lỗi model thì giữ bản cũ và thử lại sau 2 phút; rate limit 30 lần/phút/người.
+- **An toàn:** không gửi tên/id người dùng cho model; bình luận được rào như dữ liệu (chống prompt injection); nếu có bình luận bị xóa/ẩn sau khi tóm tắt thì không trả bản cũ (có thể trích nội dung đã xóa) cho tới khi tạo lại.
+
+Dùng cùng key với nhân vật demo (`GEMINI_API_KEY` hoặc `XAI_API_KEY` trong `backend/.env`); không có key thì `UNAVAILABLE`.
+Script `scripts/seed_campus_posts.py` thêm sẵn bình luận cho bài "PhoBERT" (8) và "uống bia" (5) để thử.
 
 ## Hợp đồng Social/Chat — Phase 3B-III.A
 

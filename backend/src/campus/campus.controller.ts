@@ -32,6 +32,7 @@ import {
 import { CampusMediaStorage } from './campus-media.storage';
 import { CampusModeratorGuard } from './campus-moderator.guard';
 import { CampusService } from './campus.service';
+import { CommentSummaryService } from './comment-summary.service';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -41,7 +42,10 @@ const uuid = () => new ParseUUIDPipe({ errorHttpStatusCode: 404 });
 @Controller('campus')
 @UseGuards(JwtAuthGuard, RateLimitGuard)
 export class CampusController {
-  constructor(private readonly campus: CampusService) {}
+  constructor(
+    private readonly campus: CampusService,
+    private readonly summaries: CommentSummaryService,
+  ) {}
 
   // ---------------------------------------------------------------- posts
 
@@ -129,12 +133,15 @@ export class CampusController {
   @Post('posts/:id/comments')
   @HttpCode(201)
   @RateLimit({ key: 'campus-comment', limit: 30, windowMs: 10 * MINUTE })
-  addComment(
+  async addComment(
     @CurrentUser() user: RequestUser,
     @Param('id', uuid()) id: string,
     @Body() dto: CreateCampusCommentDto,
   ) {
-    return this.campus.addComment(user.userId, id, dto);
+    const comment = await this.campus.addComment(user.userId, id, dto);
+    // Pre-summarise in the background; never delays or fails the comment itself.
+    void this.summaries.onNewComment(id).catch(() => undefined);
+    return comment;
   }
 
   @Delete('posts/:id/comments/:commentId')

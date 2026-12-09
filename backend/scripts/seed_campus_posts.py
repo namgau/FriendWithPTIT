@@ -1,7 +1,8 @@
 """Đăng ~10 bài mẫu lên Sân trường (Campus) qua API thật, bằng các tài khoản seed.
 
 Chạy (backend đang chạy ở localhost:3000):  python backend/scripts/seed_campus_posts.py [base_url]
-Bỏ qua bài đã có cùng nội dung, nên chạy lại không bị trùng. Ảnh lấy từ picsum.photos.
+Bỏ qua bài / bình luận đã có cùng nội dung, nên chạy lại không bị trùng. Ảnh lấy từ picsum.photos.
+Một số bài có sẵn nhiều bình luận để thử phần "Tóm tắt ý kiến" (cần ≥ 5 bình luận).
 """
 import base64
 import json
@@ -27,6 +28,43 @@ POSTS = [
     ("demo", None, "CONFESSION", "Cần tìm đội uống bia tối nay 🍺", None),
 ]
 
+# bài (theo nội dung) → bình luận (tài khoản seed, nội dung) ; đủ nhiều ý trái chiều để tóm tắt có nghĩa
+COMMENTS = {
+    "Có ai làm đồ án dùng PhoBERT chưa? Train trên CPU mất bao lâu vậy mọi người 😭": [
+        ("p02", "Train CPU thì cả ngày trời luôn, mình chuyển sang Colab GPU miễn phí chạy 2 epoch mất tầm 20 phút"),
+        ("p04", "Kaggle cho 30 tiếng GPU mỗi tuần, ổn hơn Colab vì ít bị ngắt"),
+        ("p05", "Nếu dữ liệu ít thì thử TF-IDF + Logistic Regression trước, nhiều khi kém PhoBERT không bao nhiêu mà chạy vài giây"),
+        ("p08", "Nhớ tách từ bằng underthesea hoặc VnCoreNLP trước khi đưa vào PhoBERT, không là điểm tụt"),
+        ("p11", "Mình train CPU 1 epoch hết 6 tiếng, không khuyến khích 😂"),
+        ("p13", "Giảm max_length xuống 128 với batch nhỏ là CPU đỡ hơn nhiều, nhưng vẫn chậm"),
+        ("p15", "Đồng ý dùng GPU free, đừng cố CPU, đồ án còn nhiều việc khác"),
+        ("p17", "Có thể dùng bản phobert-base thay vì large, nhẹ hơn hẳn"),
+    ],
+    "Cần tìm đội uống bia tối nay 🍺": [
+        ("p02", "Ở đâu đấy bạn, mình tham gia 🙋"),
+        ("p06", "Mai thi rồi, hẹn cuối tuần nhé"),
+        ("p09", "Quán bia hơi ngay cổng sau rẻ mà vui lắm"),
+        ("p12", "Nhớ có người không uống để chở về nha mọi người"),
+        ("p19", "Tối nay mình bận, lần sau rủ nữa nhé"),
+    ],
+}
+
+
+def all_posts(token):
+    """Mọi bài trên feed (đi hết các trang), để kiểm tra trùng chính xác."""
+    items, cursor = [], None
+    while True:
+        page = call("GET", "/campus/posts?tab=for-you&limit=30" + (f"&cursor={cursor}" if cursor else ""), token=token)
+        items += page["items"]
+        cursor = page.get("nextCursor")
+        if not page.get("hasMore") or not cursor:
+            return items
+
+
+def login(key):
+    email = "demo@ptit.edu.vn" if key == "demo" else f"{key}@demo.fwp.local"
+    return call("POST", "/auth/login", {"email": email, "password": PASSWORD})["accessToken"]
+
 
 def call(method, path, body=None, token=None):
     req = urllib.request.Request(BASE + path, method=method,
@@ -44,16 +82,13 @@ def image(seed):
 
 
 def main():
-    existing = set()
-    first = call("POST", "/auth/login", {"email": "p01@demo.fwp.local", "password": PASSWORD})["accessToken"]
-    feed = call("GET", "/campus/posts?tab=for-you&limit=30", token=first)
-    existing.update(p["content"] for p in feed["items"])
+    first = login("p01")
+    existing = {p["content"] for p in all_posts(first)}
     for key, community, category, content, img in POSTS:
         if content in existing:
             print("bỏ qua (đã có):", content[:40])
             continue
-        email = "demo@ptit.edu.vn" if key == "demo" else f"{key}@demo.fwp.local"
-        token = call("POST", "/auth/login", {"email": email, "password": PASSWORD})["accessToken"]
+        token = login(key)
         if community:
             call("POST", f"/campus/communities/{community}/join", token=token)
         body = {"content": content, "category": category, "anonymousMode": "FULLY_ANONYMOUS"}
@@ -63,6 +98,17 @@ def main():
             body["images"] = [image(img)]
         call("POST", "/campus/posts", body, token=token)
         print("đã đăng:", content[:40])
+
+    by_content = {p["content"]: p["id"] for p in all_posts(first)}
+    for content, comments in COMMENTS.items():
+        post_id = by_content.get(content)
+        if not post_id:
+            continue
+        have = {c["content"] for c in call("GET", f"/campus/posts/{post_id}/comments?limit=30", token=first)["items"]}
+        for key, text in comments:
+            if text not in have:
+                call("POST", f"/campus/posts/{post_id}/comments", {"content": text}, token=login(key))
+        print(f"bình luận: {content[:40]} ({len(comments)})")
 
 
 if __name__ == "__main__":

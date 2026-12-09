@@ -747,6 +747,39 @@ export class QuestionAnswer {
   updatedAt: Date;
 }
 
+/**
+ * One shared AI summary of a post's comments (not per viewer). `generating_until` is a lease so that,
+ * across any number of API instances, only one request regenerates a given post at a time.
+ */
+@Entity('campus_post_summaries')
+export class CampusPostSummary {
+  @PrimaryColumn({ name: 'post_id', type: 'uuid' })
+  postId: string;
+
+  @ManyToOne(() => CampusPost, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'post_id', foreignKeyConstraintName: 'FK_campus_post_summaries_post' })
+  post?: CampusPost;
+
+  @Column({ type: 'text', nullable: true })
+  summary: string | null;
+
+  /** Number of ACTIVE comments when the summary was made. */
+  @Column({ name: 'comment_count', type: 'int', default: 0 })
+  commentCount: number;
+
+  @Column({ name: 'last_comment_at', type: 'timestamptz', nullable: true })
+  lastCommentAt: Date | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  model: string | null;
+
+  @Column({ name: 'summarized_at', type: 'timestamptz', nullable: true })
+  summarizedAt: Date | null;
+
+  @Column({ name: 'generating_until', type: 'timestamptz', nullable: true })
+  generatingUntil: Date | null;
+}
+
 export const ENTITIES = [
   User,
   Profile,
@@ -767,4 +800,5 @@ export const ENTITIES = [
   QuestionAnswer,
   CampusCommunityMember,
   CampusCommunity,
+  CampusPostSummary,
 ];

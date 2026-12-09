@@ -175,6 +175,15 @@ data class CampusCommentDto(
     val isMine: Boolean = false
 )
 
+/** GET campus/posts/{id}/comment-summary — status READY | PENDING | TOO_FEW | UNAVAILABLE. */
+data class CommentSummaryDto(
+    val status: String? = null,
+    val summary: String? = null,
+    val commentCount: Int? = null,
+    val summarizedCount: Int? = null,
+    val updating: Boolean? = null
+)
+
 data class CampusCommentsDto(
     val items: List<CampusCommentDto> = emptyList(),
     val hasMore: Boolean = false,
@@ -368,6 +377,12 @@ interface CampusApi {
         @Path("id") id: String,
         @Query("cursor") cursor: String? = null
     ): CampusCommentsDto
+
+    @GET("campus/posts/{id}/comment-summary")
+    suspend fun commentSummary(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String
+    ): CommentSummaryDto
 
     @POST("campus/posts/{id}/comments")
     suspend fun addComment(

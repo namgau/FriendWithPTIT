@@ -643,6 +643,11 @@ export class CampusService {
 
   // --------------------------------------------------------------- helpers
 
+  /** Same visibility rules as reading the post (active, not blocked); used by comment summaries. */
+  assertPostVisible(userId: string, postId: string): Promise<CampusPost> {
+    return this.loadActivePost(userId, postId);
+  }
+
   private async loadActivePost(
     userId: string,
     postId: string,

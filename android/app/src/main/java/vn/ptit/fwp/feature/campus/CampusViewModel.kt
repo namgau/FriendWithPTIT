@@ -56,6 +56,9 @@ data class CampusUiState(
     val commentsHasMore: Boolean = false,
     val commentsLoading: Boolean = false,
     val sendingComment: Boolean = false,
+    /** Tóm tắt ý kiến bình luận (AI) của bài đang mở ; null = chưa yêu cầu. */
+    val summary: vn.ptit.fwp.core.data.remote.CommentSummaryDto? = null,
+    val summaryLoading: Boolean = false,
     val communities: List<vn.ptit.fwp.core.data.remote.CommunityDto> = emptyList(),
     /** Đang xem cộng đồng nào ; null = mọi bài. */
     val community: String? = null,
@@ -546,7 +549,9 @@ class CampusViewModel(private val container: AppContainer) : ViewModel() {
                 comments = emptyList(),
                 commentsCursor = null,
                 commentsHasMore = false,
-                commentsLoading = true
+                commentsLoading = true,
+                summary = null,
+                summaryLoading = false
             )
         }
         viewModelScope.launch {
@@ -561,6 +566,8 @@ class CampusViewModel(private val container: AppContainer) : ViewModel() {
                             commentsHasMore = page.hasMore
                         )
                     }
+                    // Như TikTok: tự hiện tóm tắt (máy chủ đã tạo sẵn khi có bình luận mới), không cần bấm.
+                    if (post.counts.comments >= 5) summarizeComments() // cùng ngưỡng MIN_COMMENTS của máy chủ
                 }
                 .onFailure { error ->
                     if (!commentsGeneration.isCurrent(generation) || error is CancellationException) return@onFailure
@@ -579,8 +586,34 @@ class CampusViewModel(private val container: AppContainer) : ViewModel() {
                 commentsFor = null,
                 comments = emptyList(),
                 commentsCursor = null,
-                commentsHasMore = false
+                commentsHasMore = false,
+                summary = null,
+                summaryLoading = false
             )
+        }
+    }
+
+    /** Máy chủ không bắt người dùng chờ AI: khi đang tạo (PENDING / updating) thì hỏi lại mỗi 2 giây, tối đa ~40 giây (lần đầu AI có thể mất 20–30 giây). */
+    fun summarizeComments() {
+        val post = _state.value.commentsFor ?: return
+        if (_state.value.summaryLoading) return
+        val generation = commentsGeneration.snapshot()
+        _state.update { it.copy(summaryLoading = true) }
+        viewModelScope.launch {
+            repeat(20) {
+                val result = runCatching { repository.commentSummary(post.id) }
+                if (!commentsGeneration.isCurrent(generation)) return@launch
+                val dto = result.getOrElse { error ->
+                    if (error is CancellationException) throw error
+                    _state.update { it.copy(summaryLoading = false, message = humanError(error)) }
+                    return@launch
+                }
+                val done = dto.status != "PENDING" && dto.updating != true
+                _state.update { it.copy(summary = dto, summaryLoading = !done) }
+                if (done) return@launch
+                kotlinx.coroutines.delay(2_000)
+            }
+            if (commentsGeneration.isCurrent(generation)) _state.update { it.copy(summaryLoading = false) }
         }
     }
 
