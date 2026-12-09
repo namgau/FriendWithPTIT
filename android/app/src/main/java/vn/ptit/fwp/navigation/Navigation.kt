@@ -124,7 +124,12 @@ fun FwpNavHost(container: AppContainer, darkTheme: Boolean) {
         composable(Routes.SETUP) {
             ProfileSetupScreen(
                 editMode = false,
-                onExit = { navController.popBackStack() },
+                onExit = {
+                    navController.navigate(Routes.AUTH) {
+                        popUpTo(Routes.SETUP) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
                 onDone = {
                     navController.navigate(Routes.MAIN) {
                         popUpTo(Routes.SETUP) { inclusive = true }
