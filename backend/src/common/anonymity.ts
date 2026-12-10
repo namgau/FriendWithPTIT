@@ -1,16 +1,13 @@
 import { Match, Message } from '../database/entities';
 
 export const MATCH_MIN_MESSAGES = 30;
-export const MATCH_MIN_DAYS = 3;
 
 export function revealProgress(match: Pick<Match, 'userAId' | 'userBId'>,
   messages: Pick<Message, 'senderId' | 'createdAt' | 'type'>[]) {
   const chat = messages.filter((m) => m.type !== 'SYSTEM' && (m.senderId === match.userAId || m.senderId === match.userBId));
   const a = chat.filter((m) => m.senderId === match.userAId).length;
   const b = chat.filter((m) => m.senderId === match.userBId).length;
-  const days = new Set(chat.map((m) => m.createdAt?.getTime()).filter((t): t is number => Number.isFinite(t) && t! > 0)
-    .map((t) => Math.floor((t + 7 * 3_600_000) / 86_400_000))).size;
-  return { effectiveMessages: 2 * Math.min(a, b), days };
+  return { effectiveMessages: 2 * Math.min(a, b) };
 }
 
 /**
@@ -23,14 +20,13 @@ export function isIdentityRevealed(
     Match,
     'anonymous' | 'revealOptInA' | 'revealOptInB'
   >,
-  progress: { effectiveMessages: number; days: number },
+  progress: { effectiveMessages: number },
 ): boolean {
   if (!match.anonymous) return true;
   return (
     match.revealOptInA === true &&
     match.revealOptInB === true &&
-    progress.effectiveMessages >= MATCH_MIN_MESSAGES &&
-    progress.days >= MATCH_MIN_DAYS
+    progress.effectiveMessages >= MATCH_MIN_MESSAGES
   );
 }
 

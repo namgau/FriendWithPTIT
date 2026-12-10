@@ -286,7 +286,7 @@ object DemoSeed {
         msg("match-minhanh", "me", "Có, một app kết nối sinh viên. Nghe hơi tham vọng nhưng vui.", 1440L - 45, read = true)
         msg("match-minhanh", "p01", "Cậu cũng thích indie à? Có nghe Vũ. chưa?", 5, read = false)
 
-        msg("match-thaolinh", "me", "Chào Bộ Bikini, ảnh cậu chụp đẹp thật.", 4 * 1440L)
+        msg("match-thaolinh", "me", "Chào Thảo Linh, ảnh cậu chụp đẹp thật.", 4 * 1440L)
         msg("match-thaolinh", "p03", "Cảm ơn cậu, mình chụp lúc đi cà phê.", 4 * 1440L - 30)
         msg("match-thaolinh", "me", "Cậu thích chụp thể loại gì?", 4 * 1440L - 45)
         msg("match-thaolinh", "p03", "Mình thích chân dung với cảnh đời thường.", 4 * 1440L - 60)
@@ -306,14 +306,14 @@ object DemoSeed {
             id = "notif-1",
             type = NotificationType.MATCH.name,
             title = "Bạn có match mới",
-            body = "Lộ I I đã thích bạn. Ảnh vẫn được ẩn danh nhé!",
+            body = "Minh Anh đã thích bạn. Ảnh vẫn được ẩn danh nhé!",
             createdAt = now - 2 * 86_400_000L,
             read = false
         ),
         NotificationEntity(
             id = "notif-2",
             type = NotificationType.MESSAGE.name,
-            title = "Tin nhắn mới từ Lộ I I",
+            title = "Tin nhắn mới từ Minh Anh",
             body = "Cậu cũng thích indie à? Có nghe Vũ. chưa?",
             createdAt = now - 5 * 60_000L,
             read = false

@@ -284,11 +284,11 @@ test('anonymous retries/history remain masked; reveal, report, block and members
   assert.equal((await http('GET', route(q.id), q.b.token)).status, 404);
 });
 
-test('mutual server reveal unmasks history only after eligibility and withdrawing consent masks it again', { skip }, async () => {
+test('mutual consent and 15 messages per person reveal identity on the same day; withdrawal masks it again', { skip }, async () => {
   const p = await pair(true);
   for (let i = 0; i < 30; i++) {
     await ds.query(`INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,$3,'TEXT',$4)`,
-      [p.id, i % 2 ? p.b.id : p.a.id, `message ${i}`, new Date(Date.UTC(2026, 10, 1 + i % 3))]);
+      [p.id, i % 2 ? p.b.id : p.a.id, `message ${i}`, new Date(Date.UTC(2026, 10, 1, 10, i))]);
   }
   await http('POST', `/matches/${p.id}/reveal`, p.a.token, { enabled: true });
   assert.equal((await http('GET', `/matches/${p.id}`, p.b.token)).body.anonymous, true);
@@ -299,7 +299,7 @@ test('mutual server reveal unmasks history only after eligibility and withdrawin
   assert.ok((await http('GET', route(p.id), p.b.token)).body.items.some((m: any) => m.senderId === `anon:${p.id}`));
 });
 
-test('one sided or fewer than three UTC+7 days never unmasks anonymous identities', { skip }, async () => {
+test('one sided messages never unmask anonymous identities even with mutual consent', { skip }, async () => {
   const p = await pair(true);
   for (let i = 0; i < 40; i++) await ds.query(
     `INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'hello','TEXT',$3)`,
@@ -309,6 +309,25 @@ test('one sided or fewer than three UTC+7 days never unmasks anonymous identitie
   assert.equal(both.body.revealEligible, false);
   assert.equal(both.body.anonymous, true);
   assert.equal((await http('GET', route(p.id), p.b.token)).body.items[0].senderId, `anon:${p.id}`);
+});
+
+test('mutual consent with only 14 messages from one participant remains anonymous', { skip }, async () => {
+  const p = await pair(true);
+  for (let i = 0; i < 31; i++) await ds.query(
+    `INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'hello','TEXT',$3)`,
+    [p.id, i < 17 ? p.a.id : p.b.id, new Date(Date.UTC(2026, 10, 1, 10, i))]);
+  await http('POST', `/matches/${p.id}/reveal`, p.a.token, { enabled: true });
+  const both = await http('POST', `/matches/${p.id}/reveal`, p.b.token, { enabled: true });
+  assert.equal(both.body.revealEligible, false);
+  assert.equal(both.body.anonymous, true);
+  await ds.query(`INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'system','SYSTEM',$3)`,
+    [p.id, p.b.id, new Date(Date.UTC(2026, 10, 1, 11))]);
+  assert.equal((await http('GET', `/matches/${p.id}`, p.a.token)).body.anonymous, true);
+  await ds.query(`INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'hello','TEXT',$3)`,
+    [p.id, p.b.id, new Date(Date.UTC(2026, 10, 1, 11, 1))]);
+  const complete = await http('GET', `/matches/${p.id}`, p.a.token);
+  assert.equal(complete.body.revealEligible, true);
+  assert.equal(complete.body.anonymous, false);
 });
 
 test('discover applies graduation and location filters and sorts by shared tags', { skip }, async () => {

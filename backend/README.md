@@ -25,7 +25,7 @@ npm install
 npm run start:dev
 ```
 
-`SEED_DEMO=true` (mặc định; Docker Compose cũng bật) tự tạo dữ liệu giả cho môi trường demo. Trên DB rỗng, bộ seed gồm 132 tài khoản/hồ sơ (tài khoản dưới đây, 20 hồ sơ ban đầu, bot và 110 hồ sơ mở rộng), 34 match, 264 tin nhắn, 94 thông báo và dữ liệu trả lời câu hỏi. Ngoài ra có 80 bài Campus demo kèm bình luận và lượt thích. Các tài khoản, bài viết và hội thoại này đều là dữ liệu hư cấu, không phải người dùng thật.
+`SEED_DEMO=true` (mặc định; Docker Compose cũng bật) tự tạo dữ liệu giả cho môi trường demo. Trên DB rỗng, bộ seed gồm 132 tài khoản/hồ sơ (tài khoản dưới đây, 20 hồ sơ ban đầu, bot và 110 hồ sơ mở rộng), 34 match, 264 tin nhắn, 94 thông báo và dữ liệu trả lời câu hỏi. Ngoài ra có 80 bài Campus demo với nội dung khác nhau (10 nội dung riêng cho mỗi cộng đồng), mỗi bài khoảng 13–21 lượt thích và 5–8 bình luận. Các tài khoản, bài viết, tương tác và hội thoại này đều là dữ liệu hư cấu, không phải hoạt động của người dùng thật.
 
 Tài khoản demo chính:
 
@@ -33,7 +33,7 @@ Tài khoản demo chính:
 - OTP: `123456`
 - Mật khẩu (nếu đăng nhập mật khẩu): `Fwp@123456`
 
-8 cộng đồng có sẵn được tạo lúc khởi động, độc lập với `SEED_DEMO`. Bộ seed mở rộng chỉ tạo hoạt động một lần trong giao dịch, ghi dấu trong bảng `demo_seed_runs`; khởi động lại không nhân bản hay phục hồi bài/tin đã xóa. Không sửa bảng đánh dấu để chạy lại tùy tiện. Hồ sơ và câu trả lời đã có không được seed mới ghi đè. Hội thoại có sẵn không bị thay đổi. Nếu một email seed thuộc tài khoản không-demo, seed bỏ qua tài khoản đó; hoạt động mở rộng cần đủ 110 hồ sơ nên sẽ dừng và ghi lỗi nếu có xung đột.
+8 cộng đồng có sẵn được tạo lúc khởi động, độc lập với `SEED_DEMO`. Khi bật demo, các tài khoản demo đã đăng bài hoặc tương tác với bài mẫu được thêm vào cộng đồng mặc định tương ứng. Tư cách thành viên demo chỉ được seed một lần, không tự thêm lại người đã rời cộng đồng. Các bài mẫu cũ dùng lại một nội dung cho mỗi cộng đồng được chuyển một lần sang nội dung riêng; bài đã được sửa tay không bị ghi đè và lượt thích/bình luận được giữ nguyên. Riêng 10 bài CLB Lập trình tập trung vào ngôn ngữ và thuật toán (Python, JavaScript, C++, Java, Rust, quy hoạch động, chỉ mục PostgreSQL), kèm bình luận chi tiết theo từng bài do tài khoản demo viết. Bộ seed mở rộng chỉ tạo hoạt động một lần trong giao dịch, ghi dấu trong bảng `demo_seed_runs`; khởi động lại không nhân bản hay phục hồi bài/tin đã xóa. Không sửa bảng đánh dấu để chạy lại tùy tiện. Hồ sơ và câu trả lời đã có không được seed mới ghi đè. Hội thoại có sẵn không bị thay đổi. Nếu một email seed thuộc tài khoản không-demo, seed bỏ qua tài khoản đó; hoạt động mở rộng cần đủ 110 hồ sơ nên sẽ dừng và ghi lỗi nếu có xung đột.
 
 Ảnh hồ sơ demo là URL bên ngoài; bài Campus mở rộng chỉ có chữ. Script tùy chọn sau đăng thêm 12 bài qua API (một số có ảnh):
 
