@@ -119,7 +119,7 @@ fun ProfileSetupScreen(
             title = if (editMode) "Chỉnh sửa hồ sơ" else "Hoàn thiện hồ sơ",
             subtitle = "Bước ${state.step + 1}/${state.totalSteps} · ${stepTitle(state.step)}",
             onBack = {
-                if (state.step > 0) viewModel.back() else if (editMode) onExit()
+                if (state.step > 0) viewModel.back() else onExit()
             }
         )
         StepProgress(current = state.step, total = state.totalSteps, modifier = Modifier.padding(horizontal = 20.dp))
