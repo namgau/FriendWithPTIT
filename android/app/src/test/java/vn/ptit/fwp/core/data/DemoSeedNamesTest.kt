@@ -17,4 +17,13 @@ class DemoSeedNamesTest {
         assertEquals("Phương Thảo", profiles.getValue("p16").nickname)
         assertEquals("Diệu Linh", profiles.getValue("p18").nickname)
     }
+
+    @Test
+    fun newSeedMessagesAndNotificationsDoNotUseLegacyNames() {
+        val text = DemoSeed.messages(1_800_000_000_000L).map { it.text } +
+            DemoSeed.notifications(1_800_000_000_000L).flatMap { listOf(it.title, it.body) }
+        DemoSeed.legacyNicknames.values.forEach { legacy ->
+            assertFalse(text.any { legacy in it })
+        }
+    }
 }

@@ -2,6 +2,8 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
+import { existsSync } from 'fs';
+import * as path from 'path';
 import { Repository } from 'typeorm';
 import { DEMO_EMAIL, DEMO_PASSWORD } from '../auth/auth.service';
 import {
@@ -15,6 +17,10 @@ import {
 } from '../database/entities';
 import { QUESTION_BANK } from '../questions/questions.bank';
 import { expandedProfiles, seedExpandedActivity } from './expanded-seed';
+import { seedCampusDemoInteractions } from './campus-demo-interactions';
+import { seedCampusDemoMembers } from './campus-demo-members';
+import { seedCampusDemoUniquePosts } from './campus-demo-unique-posts';
+import { seedCampusDemoCodeContent } from './campus-demo-code-content';
 
 interface SeedProfile {
   key: string;
@@ -65,6 +71,11 @@ export function seedPhotos(key: string, _gender: string, seed: number): string[]
   ];
 }
 
+/** Demo account avatar: file placed in the media upload dir (gitignored) at deploy time. */
+export const DEMO_AVATAR_FILE = '85fe4d14-1b22-461c-a380-0397f726f877.jpg';
+export const DEMO_AVATAR_PATH = `/profiles/photos/${DEMO_AVATAR_FILE}`;
+const LEGACY_DEMO_AVATAR = `https://i.pravatar.cc/600?img=${PORTRAIT.demo}`;
+
 const SEED_PROFILES: SeedProfile[] = [
   { key: 'p01', nickname: 'Minh Anh', fullName: 'Nguyễn Minh Anh', age: 20, gender: 'FEMALE', faculty: 'Công nghệ Thông tin', major: 'Kỹ thuật Phần mềm', year: '2024', gpa: 3.72, bio: 'Mình mê code, cà phê và những buổi chiều nhiều nắng. Đang học cách làm một app tử tế và nuôi thêm một chú mèo nữa.', interests: ['Cà phê', 'Lập trình', 'Indie', 'Mèo', 'Xem phim'], seed: 1, mode: 'DATING' },
   { key: 'p02', nickname: 'Gia Huy', fullName: 'Trần Gia Huy', age: 21, gender: 'MALE', faculty: 'An toàn Thông tin', major: 'An toàn Thông tin', year: '2023', gpa: 3.41, bio: 'Chơi bóng rổ mỗi tối, thích tìm hiểu bảo mật và đi cà phê với bạn bè. Người mới quen sẽ thấy mình ít nói, quen rồi thì rất nhiều chuyện.', interests: ['Bóng rổ', 'Cà phê', 'Bảo mật', 'Du lịch'], seed: 2, mode: 'FRIENDS' },
@@ -88,6 +99,16 @@ const SEED_PROFILES: SeedProfile[] = [
   { key: 'p20', nickname: 'Mai Anh', fullName: 'Nguyễn Mai Anh', age: 21, gender: 'FEMALE', faculty: 'Viễn thông', major: 'Kỹ thuật Viễn thông', year: '2023', gpa: 3.57, bio: 'Guitar, sách và chạy bộ. Mình thích những người kiên nhẫn và biết giữ lời hứa.', interests: ['Âm nhạc', 'Guitar', 'Sách', 'Chạy bộ'], seed: 20, mode: 'STUDY' },
   { key: 'mo', nickname: 'Minh Khang', fullName: 'Nguyễn Minh Khang', age: 22, gender: 'MALE', faculty: 'Đa phương tiện', major: 'Công nghệ Đa phương tiện', year: '2022', gpa: 3.15, bio: 'Nhân vật demo, trả lời bằng AI (Gemini). Mê game, bóng đá và trà sữa — nhắn thử đi, mình rep liền 😄', interests: ['Game', 'Bóng đá', 'Trà sữa', 'Âm nhạc', 'Xem phim'], seed: 22, mode: 'DATING' },
 ];
+
+// Exact legacy seed names only; never rename a user-supplied nickname.
+const LEGACY_NICKNAMES: Record<string, string[]> = {
+  p01: ['Lộ I I'], p02: ['Bộ PC'], p03: ['Bộ Bikini'], p04: ['Tộ Ti Ti'],
+  p05: ['Hộ Ly Ly'], p06: ['Cộ Bi Bi'], p07: ['Mộ Na Na'], p08: ['Gộ Pi Pi'],
+  p09: ['Xộ La La'], p10: ['Rộ Tê Tê'], p11: ['Nộ Xi Xi'], p12: ['Sộ Mi Mi'],
+  p13: ['Vộ Lu Lu'], p14: ['Tộ Ka Ka'], p15: ['Hộ Bo Bo'], p16: ['Lộ Gu Gu'],
+  p17: ['Bộ Su Su'], p18: ['Chộ Mô Mô'], p19: ['Gộ Lê Lê'], p20: ['Ngộ Kê Kê', 'Bích Ngọc'],
+  mo: ['Phùng Thanh Mộ'],
+};
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -138,7 +159,20 @@ export class SeedService implements OnApplicationBootstrap {
         passwordHash,
         true,
       );
-      const profile = (await this.profiles.findOne({ where: { userId: user.id } })) ?? await this.ensureSeedProfile(user, spec);
+      let profile = await this.profiles.findOne({ where: { userId: user.id } });
+      if (profile && LEGACY_NICKNAMES[spec.key]?.includes(profile.nickname)) {
+        await this.profiles.update({ id: profile.id, nickname: profile.nickname }, { nickname: spec.nickname });
+        profile = await this.profiles.findOne({ where: { id: profile.id } });
+      }
+      if (profile && spec.key === 'p20' && profile.fullName === 'Nguyễn Bích Ngọc') {
+        await this.profiles.update({ id: profile.id, fullName: 'Nguyễn Bích Ngọc' }, { fullName: spec.fullName });
+        profile = await this.profiles.findOne({ where: { id: profile.id } });
+      }
+      if (profile && spec.key === 'mo' && profile.fullName === 'Phùng Thanh Mộ') {
+        await this.profiles.update({ id: profile.id, fullName: 'Phùng Thanh Mộ' }, { fullName: spec.fullName });
+        profile = await this.profiles.findOne({ where: { id: profile.id } });
+      }
+      profile ??= await this.ensureSeedProfile(user, spec);
       profiles.set(spec.key, profile);
       await this.ensureAnswers(user.id, spec.seed);
     }
@@ -212,7 +246,7 @@ export class SeedService implements OnApplicationBootstrap {
         42,
         'AT_RISK',
         [
-          [demoUser.id, 'Chào Bộ Bikini, ảnh cậu chụp đẹp thật.', 4 * 1440],
+          [demoUser.id, 'Chào Thảo Linh, ảnh cậu chụp đẹp thật.', 4 * 1440],
           [thaoLinh.userId, 'Cảm ơn cậu, mình chụp lúc đi cà phê.', 4 * 1440 - 30],
           [demoUser.id, 'Cậu thích chụp thể loại gì?', 4 * 1440 - 45],
           [thaoLinh.userId, 'Mình thích chân dung với cảnh đời thường.', 4 * 1440 - 60],
@@ -239,6 +273,10 @@ export class SeedService implements OnApplicationBootstrap {
 
     await this.seedNotifications(demoUser);
     await seedExpandedActivity(this.users.manager, demoUser, expanded);
+    await seedCampusDemoUniquePosts(this.users.manager, expanded);
+    await seedCampusDemoInteractions(this.users.manager, expanded);
+    await seedCampusDemoCodeContent(this.users.manager, expanded);
+    await seedCampusDemoMembers(this.users.manager, expanded);
     this.logger.log(`Demo seed ready: ${profiles.size} profiles + demo account ${DEMO_EMAIL}`);
   }
 
@@ -254,17 +292,38 @@ export class SeedService implements OnApplicationBootstrap {
     );
   }
 
+  private demoAvatarAvailable(): boolean {
+    const dir = path.resolve(this.config.get<string>('CAMPUS_UPLOAD_DIR', 'uploads/campus'));
+    return existsSync(path.join(dir, DEMO_AVATAR_FILE));
+  }
+
   private async ensureDemoProfile(user: User): Promise<Profile> {
     const existing = await this.profiles.findOne({ where: { userId: user.id } });
-    if (existing) return existing;
-    const profile =
-      existing ??
-      this.profiles.create({
-        userId: user.id,
-        interests: [],
-      });
+    if (existing) {
+      // Personalize the seeded demo account once: only the exact seeded
+      // defaults are replaced, so later hand edits are kept.
+      let changed = false;
+      if (existing.major === 'Kỹ thuật Phần mềm') {
+        existing.major = 'Trí tuệ nhân tạo';
+        changed = true;
+      }
+      const photos = [...(existing.photos ?? [])];
+      if (photos[0] === LEGACY_DEMO_AVATAR && this.demoAvatarAvailable()) {
+        photos[0] = DEMO_AVATAR_PATH;
+        existing.photos = photos;
+        changed = true;
+      }
+      if (changed) await this.profiles.save(existing);
+      return existing;
+    }
+    const profile = this.profiles.create({
+      userId: user.id,
+      interests: [],
+    });
+    const photos = seedPhotos('demo', 'OTHER', 21);
+    if (this.demoAvatarAvailable()) photos[0] = DEMO_AVATAR_PATH;
     Object.assign(profile, {
-      photos: seedPhotos('demo', 'OTHER', 21),
+      photos,
       coverPhoto: 'https://picsum.photos/seed/fwp-demo-cover/1200/500',
       nickname: 'Bạn',
       fullName: 'Sinh viên PTIT',
@@ -273,7 +332,7 @@ export class SeedService implements OnApplicationBootstrap {
       school: PTIT,
       campus: CAMPUS_HN,
       faculty: 'Công nghệ Thông tin',
-      major: 'Kỹ thuật Phần mềm',
+      major: 'Trí tuệ nhân tạo',
       academicYear: '2024',
       alumni: false,
       gpa: 3.42,
@@ -401,14 +460,14 @@ export class SeedService implements OnApplicationBootstrap {
         userId: demo.id,
         kind: 'MATCH',
         title: 'Bạn có match mới',
-        body: 'Lộ I I đã thích bạn. Ảnh vẫn được ẩn danh nhé!',
+        body: 'Minh Anh đã thích bạn. Ảnh vẫn được ẩn danh nhé!',
         read: false,
         createdAt: new Date(now - 2 * 86_400_000),
       }),
       this.notifications.create({
         userId: demo.id,
         kind: 'MESSAGE',
-        title: 'Tin nhắn mới từ Lộ I I',
+        title: 'Tin nhắn mới từ Minh Anh',
         body: 'Cậu cũng thích indie à? Có nghe Vũ. chưa?',
         read: false,
         createdAt: new Date(now - 5 * 60_000),
