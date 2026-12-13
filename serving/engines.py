@@ -223,10 +223,8 @@ def compatibility(request: CompatRequest) -> CompatResponse:
     score = _round_half_up(_clamp(raw - penalty, 8.0, 99.0))
 
     effective = 2 * min(viewer_count, partner_count)
-    days = len({(m.created_at + 7 * 3_600_000) // 86_400_000
-                for m in chat if m.created_at is not None and m.created_at > 0})
-    reveal_eligible = request.viewer_opted_in and request.partner_opted_in and effective >= 30 and days >= 3
-    blur = 0.0 if reveal_eligible else 0.95 - 0.4 * min(effective / 30, 1) - 0.4 * min(days / 3, 1)
+    reveal_eligible = request.viewer_opted_in and request.partner_opted_in and effective >= 30
+    blur = 0.0 if reveal_eligible else 0.95 - 0.8 * min(effective / 30, 1)
 
     return CompatResponse(
         score=score,

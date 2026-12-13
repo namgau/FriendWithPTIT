@@ -242,7 +242,7 @@ class ChatViewModel internal constructor(
             repository.setRevealOptIn(matchId, enabled)
             _message.value = when {
                 !enabled -> "Đã tắt chia sẻ ảnh. Ảnh sẽ tiếp tục được làm mờ."
-                else -> "Đã bật chia sẻ ảnh. Cần cả hai đồng ý, 30 tin hiệu dụng và 3 ngày chat."
+                else -> "Đã bật chia sẻ ảnh. Cần cả hai đồng ý và mỗi người nhắn ít nhất 15 tin."
             }
         }
     }

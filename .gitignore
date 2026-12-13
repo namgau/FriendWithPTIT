@@ -27,6 +27,7 @@ mlruns/
 wandb/
 # Secret / OS
 .env
+.local-deploy/
 .DS_Store
 Thumbs.db
 

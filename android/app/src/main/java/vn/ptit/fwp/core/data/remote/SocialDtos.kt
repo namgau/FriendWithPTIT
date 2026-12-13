@@ -33,7 +33,8 @@ data class SocialMatchDto(
     val compatibilityScore: Int, val healthLevel: String,
     val revealOptInMe: Boolean, val revealOptInThem: Boolean, val revealEligible: Boolean,
     val messageCount: Int, val lastMessage: SocialLastMessageDto? = null,
-    val lastMessageAt: String? = null, val createdAt: String
+    val lastMessageAt: String? = null, val createdAt: String,
+    val effectiveMessageCount: Int = 0
 )
 data class SocialLastMessageDto(val id: String, val text: String, val senderId: String, val type: String, val createdAt: String)
 data class SocialRevealRequest(val enabled: Boolean)

@@ -51,7 +51,7 @@ class BApp1FixtureTest {
             val match = FwpMatch("m", "other", ConnectionMode.FRIENDS, 0, revealOptInMe = opt, revealOptInThem = opt)
             val result = CompatibilityEngine.analyze(me, me, match, messages)
             assertEquals(c.get("name").asString, c.get("blur").asFloat, result.blurLevel, 0.00011f)
-            assertEquals(opt, result.revealEligible)
+            assertEquals(opt && minOf(c.get("viewer").asInt, c.get("partner").asInt) >= 15, result.revealEligible)
         }
     }
 
@@ -62,7 +62,7 @@ class BApp1FixtureTest {
             createdAt = first + (if (i % 2 == 0) 0L else 120_000L)) }.toMutableList()
         messages.add(ChatMessage("system", "m", "system", "", type = MessageType.SYSTEM, createdAt = first + 86_520_000L))
         val opted = FwpMatch("m", "other", ConnectionMode.FRIENDS, 0, revealOptInMe = true, revealOptInThem = true)
-        assertEquals(0.2833f, CompatibilityEngine.analyze(me, me, opted, messages).blurLevel, 0.0001f)
+        assertEquals(0f, CompatibilityEngine.analyze(me, me, opted, messages).blurLevel, 0.0001f)
         messages[0] = messages[0].copy(createdAt = first + 86_520_000L)
         assertTrue(CompatibilityEngine.analyze(me, me, opted, messages).revealEligible)
         val withdrawn = CompatibilityEngine.analyze(me, me, opted.copy(revealOptInMe = false), messages)

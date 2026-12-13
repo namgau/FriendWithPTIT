@@ -102,7 +102,7 @@ def test_compatibility_reveal_requires_opt_in_and_messages() -> None:
     payload = {
         "viewer_interests": ["Cà phê", "Âm nhạc", "Du lịch", "Lập trình"],
         "partner_interests": ["cà phê", "âm nhạc", "du lịch", "lập trình"],
-        "messages": [{**m, "created_at": 1_700_000_000_000 + (i % 3) * 86_400_000} for i, m in enumerate(messages(30))],
+        "messages": [{**m, "created_at": 1_700_000_000_000} for m in messages(30)],
         "viewer_opted_in": True,
         "partner_opted_in": True,
     }

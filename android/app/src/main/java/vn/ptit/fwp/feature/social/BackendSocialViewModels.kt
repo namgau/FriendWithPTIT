@@ -139,7 +139,11 @@ class BackendDetailViewModel(container: AppContainer, identity: PresentationIden
         loadJob?.cancel()
         mutable.update { it.copy(loading = true, error = null) }
         loadJob = viewModelScope.launch {
-            try { val profile = api.profile(id); if (valid) mutable.update { it.copy(loading = false, profile = profile) } }
+            try {
+                val profile = api.profile(id)
+                val match = api.matches().items.visibleMatchFor(profile)
+                if (valid) mutable.update { it.copy(loading = false, profile = profile, match = match) }
+            }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { if (valid) mutable.update { it.copy(loading = false, profile = null, error = socialError(e)) } }
         }

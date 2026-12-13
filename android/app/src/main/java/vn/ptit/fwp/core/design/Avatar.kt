@@ -16,6 +16,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -30,6 +32,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.request.transformations
 import kotlin.math.abs
 import vn.ptit.fwp.core.model.Profile
 
@@ -152,18 +157,27 @@ fun ProfilePhoto(
     revealed: Boolean = false,
     shape: Shape = RoundedCornerShape(28.dp),
     showAnonymousHint: Boolean = true,
-    showAnonBadge: Boolean = true
+    showAnonBadge: Boolean = true,
+    showGradient: Boolean = true
 ) {
     Box(modifier = modifier.clip(shape).background(PtitRedSoft)) {
         val blurRadius = if (revealed) 0.dp else (blurLevel.coerceIn(0f, 1f) * 34f).dp
+        val context = LocalContext.current
+        val softwareBlur = Build.VERSION.SDK_INT < 31 && !revealed && blurLevel > 0f
+        val model = remember(profile.photoUrl, softwareBlur, blurLevel, context) {
+            if (softwareBlur) ImageRequest.Builder(context).data(profile.photoUrl).allowHardware(false)
+                .transformations(ProgressiveBlurTransformation(blurLevel)).build()
+            else profile.photoUrl
+        }
+        val photoBlur = if (revealed || softwareBlur) Modifier else Modifier.blur(blurRadius)
         if (!profile.photoUrl.isNullOrBlank()) {
             AsyncImage(
-                model = profile.photoUrl,
+                model = model,
                 contentDescription = if (revealed) "Ảnh của ${profile.nickname}" else "Ảnh đang được làm mờ",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .blur(blurRadius)
+                    .then(photoBlur)
             )
         } else if (profile.id == "masked") {
             // Match ẩn danh chưa lộ diện: con vật thay cho chân dung, không làm mờ.
@@ -177,14 +191,14 @@ fun ProfilePhoto(
             )
         }
 
-        if (Build.VERSION.SDK_INT < 31 && !revealed) {
+        if (Build.VERSION.SDK_INT < 31 && !revealed && profile.photoUrl.isNullOrBlank()) {
             Box(
                 Modifier
                     .matchParentSize()
                     .background(Color.White.copy(alpha = 0.30f))
             )
         }
-        Box(
+        if (showGradient) Box(
             Modifier
                 .matchParentSize()
                 .background(

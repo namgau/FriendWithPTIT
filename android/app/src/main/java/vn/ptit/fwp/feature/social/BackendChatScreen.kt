@@ -1,6 +1,7 @@
 package vn.ptit.fwp.feature.social
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -31,6 +32,7 @@ fun BackendChatScreen(identity: PresentationIdentity, matchId: String, onBack: (
     val snackbar = remember { SnackbarHostState() }
     var input by remember(identity, matchId) { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
+    var showPhotos by remember(identity, matchId) { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<String?>(null) }
     var report by remember { mutableStateOf("") }
     val list = rememberLazyListState()
@@ -82,9 +84,20 @@ fun BackendChatScreen(identity: PresentationIdentity, matchId: String, onBack: (
             if (match != null) Surface(Modifier.fillMaxWidth().padding(12.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface, border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
                 Column(Modifier.padding(14.dp)) {
-                    Text(if (match.anonymous) "Danh tính đang được ẩn" else "${match.displayProfile().nickname} · ${match.compatibilityScore}% tương thích", style = MaterialTheme.typography.titleSmall)
-                    Text("${match.messageCount} tin nhắn · ${if (match.revealEligible) "Server xác nhận đủ điều kiện reveal" else "Chưa được server mở reveal"}", style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProfilePhoto(profile = match.displayProfile(), modifier = Modifier.size(64.dp).clickable { showPhotos = true; vm.refresh() },
+                            blurLevel = match.photoBlurLevel(), revealed = match.photoRevealed(),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            showAnonymousHint = false, showAnonBadge = false)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(if (match.anonymous) "Danh tính đang được ẩn" else "${match.displayProfile().nickname} · ${match.compatibilityScore}% tương thích", style = MaterialTheme.typography.titleSmall)
+                            Text("Ít nhất mỗi người: ${(match.effectiveMessageCount / 2).coerceAtMost(15)}/15 tin", style = MaterialTheme.typography.bodySmall)
+                            Text(if (match.photoRevealed()) "Đã mở rõ ảnh · Bấm ảnh để xem album" else "Ảnh rõ dần · Mỗi người 15 tin và cả hai đồng ý để mở rõ", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                     Text("Đối phương: ${if (match.revealOptInThem) "đã đồng ý" else "chưa đồng ý"}", style = MaterialTheme.typography.bodySmall)
+                    LinearProgressIndicator(progress = { match.effectiveMessageCount.coerceIn(0, 30) / 30f }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Đồng ý chia sẻ danh tính", modifier = Modifier.weight(1f))
                         Switch(match.revealOptInMe, onCheckedChange = vm::reveal, enabled = !state.busy)
@@ -108,6 +121,9 @@ fun BackendChatScreen(identity: PresentationIdentity, matchId: String, onBack: (
             Composer(input, { input = it }, onSend = { if (vm.send(input)) input = "" }, onAttach = {}, onAssistant = {}, backend = true,
                 enabled = match != null && !safety.busy && safety.pendingDraft == null)
         }
+    }
+    if (showPhotos) state.match?.let { match ->
+        BackendMatchPhotoDialog(match, onDismiss = { showPhotos = false })
     }
     safety.pendingDraft?.let { draft ->
         AlertDialog(onDismissRequest = { input = draft; vm.safety.cancelSend() },

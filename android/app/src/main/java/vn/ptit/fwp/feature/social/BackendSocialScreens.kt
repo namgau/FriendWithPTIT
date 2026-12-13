@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.repeatOnLifecycle
 import vn.ptit.fwp.core.data.*
 import vn.ptit.fwp.core.design.*
 import vn.ptit.fwp.core.model.*
@@ -137,7 +138,8 @@ fun BackendMatchesScreen(identity: PresentationIdentity, onOpenChat: (String) ->
                     val profile = match.displayProfile()
                     MatchRow(
                         MatchCardData(match.displayMatch(), profile, emptyList()),
-                        onAvatarClick = if (profile.id != "masked") ({ onOpenProfile(match.other.id) }) else null
+                        onAvatarClick = if (profile.id != "masked") ({ onOpenProfile(match.other.id) }) else null,
+                        photoBlurLevel = match.photoBlurLevel(), photoRevealed = match.photoRevealed()
                     ) { onOpenChat(match.id) }
                 }
             } else androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
@@ -169,6 +171,13 @@ fun BackendProfileDetailScreen(identity: PresentationIdentity, profileId: String
     val vm = fwpViewModel(key = "detail:$identity:$profileId") { BackendDetailViewModel(container, identity, profileId) }
     val state by vm.state.collectAsState()
     var menu by remember { mutableStateOf(false) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(identity, profileId, lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            vm.refresh()
+            while (true) { kotlinx.coroutines.delay(8_000); vm.refresh() }
+        }
+    }
     LaunchedEffect(state.finished) { if (state.finished) onBack() }
     Column(Modifier.fillMaxSize()) {
         FwpTopBar(state.profile?.displayProfile()?.nickname ?: "Hồ sơ", onBack = onBack, actions = {
@@ -190,6 +199,8 @@ fun BackendProfileDetailScreen(identity: PresentationIdentity, profileId: String
                     ranked = RankedProfile(dto.displayProfile(), dto.compatibility ?: 0, dto.rankingReasons.orEmpty(), "FwP"),
                     me = null, busy = state.busy, modifier = Modifier.fillMaxSize(),
                     actionsEnabled = !state.busy && state.match == null,
+                    photoBlurLevel = state.match?.photoBlurLevel() ?: 0.45f,
+                    photoRevealed = state.match?.photoRevealed() == true,
                     onLike = { vm.swipe(SwipeAction.LIKE) }, onPass = { vm.swipe(SwipeAction.PASS) }, onSuperLike = { vm.swipe(SwipeAction.SUPER_LIKE) }
                 )
             }

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "FriendWithPTIT",
+  "short_name": "FwP",
+  "version": "1.0.0",
+  "description": "Mở FriendWithPTIT trong cửa sổ riêng. Khám phá, match và chat cùng tài khoản Android.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Mở FriendWithPTIT",
+    "default_icon": {"16":"icons/icon-16.png","32":"icons/icon-32.png","48":"icons/icon-48.png","128":"icons/icon-128.png"}
+  },
+  "icons": {"16":"icons/icon-16.png","32":"icons/icon-32.png","48":"icons/icon-48.png","128":"icons/icon-128.png"},
+  "background": {"service_worker":"background.js"},
+  "homepage_url": "https://app.thangtechno.id.vn/app/",
+  "content_security_policy": {"extension_pages":"script-src 'self'; object-src 'none'"}
+}
