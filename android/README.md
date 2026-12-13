@@ -1,5 +1,13 @@
 # FwP Android
 
+## Bản 1.0.1-demo (versionCode 2)
+
+- Ảnh match/chat rõ dần theo `effectiveMessageCount` từ server; đủ ít nhất 15 tin mỗi người và cả hai đồng ý mới mở rõ hoàn toàn. Điểm hợp gu không mở ảnh.
+- Bấm ảnh đại diện trong chat để mở album lớn và chuyển qua toàn bộ ảnh; khi mở rõ, album dùng ảnh gốc, không lớp blur hay nền tối. Album theo dõi trạng thái match hiện tại nên rút đồng ý sẽ làm mờ lại.
+- Chi tiết hồ sơ lấy match có sẵn để đồng bộ độ mờ cho cả ảnh đầu và các ảnh tiếp theo, không dùng mức mờ mặc định cho hồ sơ đã mở ảnh.
+- Android 8–11 dùng blur bitmap; Android 12 trở lên dùng Compose blur. Bản mở rõ không dùng transformation ảnh mờ.
+- Link tải cố định: https://app.thangtechno.id.vn/download/FriendWithPTIT-latest.apk. Có thể cài đè bản cũ vì giữ applicationId và khóa ký.
+
 Ứng dụng Android gốc (Kotlin + Jetpack Compose) của FriendWithPTIT: hẹn hò, kết bạn
 và học nhóm giữa sinh viên các trường, giao diện tiếng Việt, nhận diện PTIT đỏ – vàng.
 

@@ -16,7 +16,7 @@ def test_blur_cases(case):
     payload = CompatRequest(messages=messages, viewer_opted_in=case["opt_in"], partner_opted_in=case["opt_in"])
     result = compatibility(payload)
     assert result.blur_level == pytest.approx(case["blur"], abs=0.0001)
-    assert result.reveal_eligible == case["opt_in"]
+    assert result.reveal_eligible == (case["opt_in"] and min(case["viewer"], case["partner"]) >= 15)
 
 
 def test_rank_filter_and_common_interest_order():
@@ -44,11 +44,11 @@ def test_utc7_midnight_missing_timestamp_system_and_withdrawal():
     messages = [{"sender": "viewer" if i % 2 == 0 else "partner", "created_at": timestamps[i % 2]} for i in range(30)]
     messages += [{"sender": "system", "created_at": timestamps[1] + 86_400_000}]
     two_days = compatibility(CompatRequest(messages=messages, viewer_opted_in=True, partner_opted_in=True))
-    assert not two_days.reveal_eligible and two_days.blur_level == pytest.approx(0.2833, abs=0.0001)
+    assert two_days.reveal_eligible and two_days.blur_level == 0
     messages[0]["created_at"] = timestamps[1] + 86_400_000
     revealed = compatibility(CompatRequest(messages=messages, viewer_opted_in=True, partner_opted_in=True))
     assert revealed.reveal_eligible and revealed.blur_level == 0
     withdrawn = compatibility(CompatRequest(messages=messages, viewer_opted_in=True, partner_opted_in=False))
     assert not withdrawn.reveal_eligible and withdrawn.blur_level == pytest.approx(0.15)
     for message in messages: message["created_at"] = None
-    assert compatibility(CompatRequest(messages=messages)).blur_level == pytest.approx(0.55)
+    assert compatibility(CompatRequest(messages=messages)).blur_level == pytest.approx(0.15)

@@ -579,7 +579,7 @@ private fun CompatibilityCard(
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    "${compatibility.messageCount} tin nhắn · mở khi đủ 30 tin hiệu dụng và 3 ngày chat",
+                    "${compatibility.messageCount} tin nhắn · mở khi mỗi người nhắn ít nhất 15 tin và cả hai đồng ý",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -818,7 +818,7 @@ private fun RevealSheet(state: ChatUiState, onToggle: (Boolean) -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text("Tôi đồng ý chia sẻ ảnh", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "Chỉ mở khi cả hai đồng ý, đủ 30 tin hiệu dụng và 3 ngày chat.",
+                            "Chỉ mở khi cả hai đồng ý và mỗi người nhắn ít nhất 15 tin.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -835,7 +835,7 @@ private fun RevealSheet(state: ChatUiState, onToggle: (Boolean) -> Unit) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Tổng số tin: ${compatibility?.messageCount ?: 0}. Mốc mở ảnh tính theo tin hiệu dụng của cả hai bên và 3 ngày chat.",
+                    "Tổng số tin: ${compatibility?.messageCount ?: 0}. Tin hiệu dụng tính bằng hai lần số tin của người nhắn ít hơn.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

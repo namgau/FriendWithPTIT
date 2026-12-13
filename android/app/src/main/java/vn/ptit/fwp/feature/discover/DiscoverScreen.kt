@@ -296,7 +296,9 @@ internal fun SwipeCard(
     onLike: () -> Unit,
     onPass: () -> Unit,
     onSuperLike: () -> Unit,
-    onOpenProfile: (() -> Unit)? = null
+    onOpenProfile: (() -> Unit)? = null,
+    photoBlurLevel: Float = 0.45f,
+    photoRevealed: Boolean = false
 ) {
     val profile = ranked.profile
     val scope = rememberCoroutineScope()
@@ -362,8 +364,8 @@ internal fun SwipeCard(
                     ProfilePhoto(
                         profile = profile,
                         modifier = Modifier.fillMaxSize(),
-                        blurLevel = 0.45f,
-                        revealed = false,
+                        blurLevel = photoBlurLevel,
+                        revealed = photoRevealed,
                         shape = RoundedCornerShape(0.dp),
                         showAnonymousHint = false,
                         showAnonBadge = false
@@ -456,7 +458,8 @@ internal fun SwipeCard(
                             is DetailBlock.Photo -> ProfilePhoto(
                                 profile = profile.copy(photoUrl = block.url),
                                 modifier = Modifier.fillMaxWidth().aspectRatio(0.8f),
-                                blurLevel = 0.45f,
+                                blurLevel = photoBlurLevel,
+                                revealed = photoRevealed,
                                 shape = RoundedCornerShape(12.dp),
                                 showAnonymousHint = false,
                                 showAnonBadge = false

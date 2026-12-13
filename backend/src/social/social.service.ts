@@ -396,10 +396,11 @@ export class SocialService {
     const revealOptInMe = isA ? match.revealOptInA : match.revealOptInB;
     const revealOptInThem = isA ? match.revealOptInB : match.revealOptInA;
     const revealMessages = await this.messages.find({ where: { matchId: match.id }, select: ['senderId', 'createdAt', 'type'] });
+    const progress = revealProgress(match, revealMessages);
     // Anonymous identity and the reveal UI must use the same server-side rule.
     const revealEligible = isIdentityRevealed(
       { ...match, anonymous: true },
-      revealProgress(match, revealMessages),
+      progress,
     );
     const masked = match.anonymous === true && !revealEligible;
     return {
@@ -414,12 +415,13 @@ export class SocialService {
       revealOptInThem,
       revealEligible,
       messageCount,
+      effectiveMessageCount: progress.effectiveMessages,
       lastMessage: lastMessage
         ? {
             id: lastMessage.id,
             text: lastMessage.text,
             senderId:
-              match.anonymous && lastMessage.senderId !== viewerId
+              masked && lastMessage.senderId !== viewerId
                 ? maskedIdentityId(match.id)
                 : lastMessage.senderId,
             type: lastMessage.type,

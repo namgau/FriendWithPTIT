@@ -754,7 +754,7 @@ function socialFixtures(options: { blocked?: boolean } = {}) {
       count: async () => state.messageCount,
       find: async () => Array.from({ length: state.messageCount }, (_, i) => ({
         senderId: i % 2 ? 'viewer-user' : 'private-user-1', type: 'TEXT',
-        createdAt: new Date(Date.UTC(2026, 10, 1 + i % 3)),
+        createdAt: new Date(Date.UTC(2026, 10, 1)),
       })),
     } as any,
     notifications as any,
@@ -891,6 +891,7 @@ test('anonymous counterpart is only unmasked when both opted in and thresholds a
     VIEWER,
   );
   assert.equal(oneSided.other.anonymous, true);
+  assert.equal(oneSided.effectiveMessageCount, 30);
 
   const lowScore: any = await env.social.summary(
     { ...both, compatibilityScore: 40 } as any,

@@ -55,11 +55,10 @@ object CompatibilityEngine {
         }
         val score = (raw - dataPenalty).coerceIn(8f, 99f).roundToInt()
         val effective = 2 * minOf(myCount, theirCount)
-        val days = chat.filter { it.createdAt > 0 }.map { (it.createdAt + 7 * 3_600_000L) / 86_400_000L }.toSet().size
-        val revealEligible = match.revealOptInMe && match.revealOptInThem && effective >= 30 && days >= 3
+        val revealEligible = match.revealOptInMe && match.revealOptInThem && effective >= MIN_MESSAGES_TO_REVEAL
         val blur = when {
             revealEligible -> 0f
-            else -> ((0.95f - 0.40f * (effective / 30f).coerceAtMost(1f) - 0.40f * (days / 3f).coerceAtMost(1f)) * 10000f).roundToInt() / 10000f
+            else -> ((0.95f - 0.80f * (effective / MIN_MESSAGES_TO_REVEAL.toFloat()).coerceAtMost(1f)) * 10000f).roundToInt() / 10000f
         }
         return CompatibilityReport(
             score = score,

@@ -72,6 +72,35 @@ class BackendSocialTest {
         assertEquals(otherId, match(false).blockHandle())
     }
 
+    @Test fun backendPhotoBlurFollowsBalancedMessagesAndServerReveal() {
+        val waiting = match(true).copy(effectiveMessageCount = 20)
+        assertEquals("masked", waiting.displayProfile().id)
+        assertEquals(0.4167f, waiting.photoBlurLevel(), 0.0001f)
+        assertEquals(0.15f, waiting.copy(effectiveMessageCount = 30).photoBlurLevel(), 0.0001f)
+        val opened = waiting.copy(anonymous = false, revealEligible = true, effectiveMessageCount = 30)
+        assertEquals(0f, opened.photoBlurLevel(), 0f)
+        assertEquals(profileId, opened.displayProfile().id)
+        assertEquals(0.95f, Gson().fromJson(Gson().toJson(match()), SocialMatchDto::class.java).photoBlurLevel(), 0f)
+    }
+    @Test fun profileDetailResolvesExistingMatchAndKeepsRevealedPhotosClear() {
+        val opened = match().copy(revealEligible = true, revealOptInMe = true, revealOptInThem = true, effectiveMessageCount = 30)
+        val resolved = listOf(opened).visibleMatchFor(profile())!!
+        assertTrue(resolved.photoRevealed())
+        assertEquals(0f, resolved.photoBlurLevel(), 0f)
+        assertFalse(resolved.copy(revealEligible = false, revealOptInMe = false).photoRevealed())
+        assertEquals(0.15f, resolved.copy(revealEligible = false).photoBlurLevel(), 0.0001f)
+        assertNull(listOf(opened).visibleMatchFor(profile().copy(id = "different-profile", userId = "different-user")))
+    }
+    @Test fun anonymousContradictionsNeverUnlockPhotosOrResolveAnIdentity() {
+        val contradictory = match(true).copy(revealEligible = true, effectiveMessageCount = 30)
+        assertFalse(contradictory.photoRevealed())
+        assertEquals(0.15f, contradictory.photoBlurLevel(), 0.0001f)
+        assertNull(listOf(contradictory).visibleMatchFor(profile()))
+        assertFalse(match().copy(revealEligible = true, other = profile().copy(anonymous = true)).photoRevealed())
+        assertFalse(match().copy(revealEligible = true, other = profile().copy(userId = "anon:$matchId")).photoRevealed())
+        assertEquals(0.95f, match().copy(messageCount = 100, effectiveMessageCount = 0).photoBlurLevel(), 0.0001f)
+    }
+
     @Test fun swipeUsesUserUuidAndReturnsMutualServerMatchWithoutRoomFallback() = runBlocking {
         var count = 0
         val (_, _, api) = environment { name, args ->

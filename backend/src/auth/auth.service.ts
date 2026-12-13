@@ -51,6 +51,9 @@ export class AuthService {
   }
 
   async verifyOtp(dto: OtpDto) {
+    if (this.config.get<string>('ENABLE_DEMO_AUTH', 'true') !== 'true') {
+      throw new UnauthorizedException('Demo authentication is disabled');
+    }
     const expected = this.config.get<string>('DEMO_OTP', DEMO_OTP);
     if (dto.code !== expected) {
       throw new UnauthorizedException('Invalid OTP');

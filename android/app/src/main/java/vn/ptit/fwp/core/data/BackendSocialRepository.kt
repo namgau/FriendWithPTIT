@@ -109,6 +109,14 @@ internal fun SocialProfileDto.displayProfile(masked: Boolean = anonymous): Profi
     )
 }
 internal fun SocialMatchDto.displayProfile(): Profile = other.displayProfile(anonymous)
+internal fun SocialMatchDto.photoRevealed(): Boolean = revealEligible &&
+    !anonymous && !other.anonymous && !other.userId.startsWith("anon:")
+internal fun SocialMatchDto.photoBlurLevel(): Float = if (photoRevealed()) 0f else
+    kotlin.math.round((0.95f - 0.80f * (effectiveMessageCount.coerceIn(0, 30) / 30f)) * 10000f) / 10000f
+internal fun List<SocialMatchDto>.visibleMatchFor(profile: SocialProfileDto): SocialMatchDto? = firstOrNull {
+    !it.anonymous && !it.other.anonymous && !it.other.userId.startsWith("anon:") &&
+        (it.other.userId == profile.userId || it.other.id == profile.id)
+}
 internal fun SocialMatchDto.displayMatch() = FwpMatch(id, other.id, runCatching { ConnectionMode.valueOf(other.mode) }.getOrDefault(ConnectionMode.FRIENDS),
     Instant.parse(createdAt).toEpochMilli(), lastMessage?.text, lastMessageAt?.let { Instant.parse(it).toEpochMilli() },
     compatibility = if (anonymous || other.anonymous || other.userId.startsWith("anon:")) 0 else compatibilityScore, revealOptInMe = revealOptInMe, revealOptInThem = revealOptInThem)

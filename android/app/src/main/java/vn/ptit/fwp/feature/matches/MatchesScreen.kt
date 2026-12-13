@@ -216,7 +216,8 @@ internal fun IncomingLikeCard(like: IncomingLikeData, modifier: Modifier = Modif
 }
 
 @Composable
-internal fun MatchRow(card: MatchCardData, onAvatarClick: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun MatchRow(card: MatchCardData, onAvatarClick: (() -> Unit)? = null,
+    photoBlurLevel: Float = 0.85f, photoRevealed: Boolean = false, onClick: () -> Unit) {
     val profile = card.profile
     Surface(
         modifier = Modifier
@@ -239,7 +240,8 @@ internal fun MatchRow(card: MatchCardData, onAvatarClick: (() -> Unit)? = null, 
                     ProfilePhoto(
                         profile = profile,
                         modifier = Modifier.fillMaxSize(),
-                        blurLevel = 0.85f,
+                        blurLevel = photoBlurLevel,
+                        revealed = photoRevealed,
                         shape = RoundedCornerShape(18.dp),
                         showAnonymousHint = false,
                         showAnonBadge = false

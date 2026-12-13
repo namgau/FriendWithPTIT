@@ -151,23 +151,22 @@ fun ProfileSetupScreen(
                 }
                 3 -> PrivacyStep(state, viewModel)
             }
-            if (state.error != null) {
-                Spacer(Modifier.height(14.dp))
-                Surface(
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        state.error.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(12.dp)
-                    )
-                }
-                if (state.conflict) TextButton(onClick = viewModel::load) { Text("Bỏ bản sửa và tải lại hồ sơ") }
-            }
             Spacer(Modifier.height(24.dp))
+        }
+        if (state.loaded && state.error != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+            ) {
+                Text(
+                    state.error.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+            if (state.conflict) TextButton(onClick = viewModel::load) { Text("Bỏ bản sửa và tải lại hồ sơ") }
         }
         Row(
             Modifier

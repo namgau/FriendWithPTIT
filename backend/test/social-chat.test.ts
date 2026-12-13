@@ -11,6 +11,20 @@ import { ChatService } from '../src/chat/chat.service';
 import { decodeChatCursor, encodeChatCursor } from '../src/chat/chat.cursor';
 import { SocialChatContracts1762600000000 } from '../src/database/migrations/1762600000000-SocialChatContracts';
 import { Match, Message, Notification, Profile } from '../src/database/entities';
+import { isIdentityRevealed, revealProgress } from '../src/common/anonymity';
+
+test('same-day balanced messages and both consents reveal anonymous identity', () => {
+  const match = { userAId: 'a', userBId: 'b', anonymous: true, revealOptInA: true, revealOptInB: true };
+  const today = new Date('2026-11-01T12:00:00Z');
+  const messages = Array.from({ length: 29 }, (_, i) => ({ senderId: i < 15 ? 'a' : 'b', type: 'TEXT', createdAt: today }));
+  messages.push({ senderId: 'system', type: 'SYSTEM', createdAt: today });
+  assert.equal(revealProgress(match, messages).effectiveMessages, 28);
+  assert.equal(isIdentityRevealed(match, revealProgress(match, messages)), false);
+  messages.push({ senderId: 'b', type: 'TEXT', createdAt: today });
+  assert.equal(revealProgress(match, messages).effectiveMessages, 30);
+  assert.equal(isIdentityRevealed(match, revealProgress(match, messages)), true);
+  assert.equal(isIdentityRevealed({ ...match, revealOptInB: false }, revealProgress(match, messages)), false);
+});
 
 const ADMIN_URL = process.env.CAMPUS_TEST_ADMIN_URL;
 const skip = ADMIN_URL ? false : 'set CAMPUS_TEST_ADMIN_URL to run isolated PostgreSQL/HTTP tests';
@@ -303,12 +317,19 @@ test('one sided messages never unmask anonymous identities even with mutual cons
   const p = await pair(true);
   for (let i = 0; i < 40; i++) await ds.query(
     `INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'hello','TEXT',$3)`,
-    [p.id, p.a.id, new Date(Date.UTC(2026, 10, 1 + i % 3))]);
+    [p.id, p.a.id, new Date(Date.UTC(2026, 10, 1))]);
   await http('POST', `/matches/${p.id}/reveal`, p.a.token, { enabled: true });
   const both = await http('POST', `/matches/${p.id}/reveal`, p.b.token, { enabled: true });
   assert.equal(both.body.revealEligible, false);
   assert.equal(both.body.anonymous, true);
   assert.equal((await http('GET', route(p.id), p.b.token)).body.items[0].senderId, `anon:${p.id}`);
+  for (let i = 0; i < 14; i++) await ds.query(
+    `INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'reply','TEXT',$3)`,
+    [p.id, p.b.id, new Date(Date.UTC(2026, 10, 1))]);
+  assert.equal((await http('GET', `/matches/${p.id}`, p.a.token)).body.revealEligible, false);
+  await ds.query(`INSERT INTO messages (match_id,sender_id,text,type,created_at) VALUES ($1,$2,'reply','TEXT',$3)`,
+    [p.id, p.b.id, new Date(Date.UTC(2026, 10, 1))]);
+  assert.equal((await http('GET', `/matches/${p.id}`, p.a.token)).body.revealEligible, true);
 });
 
 test('mutual consent with only 14 messages from one participant remains anonymous', { skip }, async () => {
